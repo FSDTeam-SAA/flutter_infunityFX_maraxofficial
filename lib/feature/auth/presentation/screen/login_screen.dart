@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:ifinityfx_maraxofficiel/feature/auth/presentation/screen/signup_screen.dart';
+import 'package:ifinityfx_maraxofficiel/feature/home/presentation/screen/main_tab_screen.dart';
 import 'package:ifinityfx_maraxofficiel/feature/auth/presentation/screen/reset_password_screen.dart';
 
 import '../../../../src/core/constants/app_colors.dart';
@@ -454,14 +455,7 @@ class _LoginScreenState extends State<LoginScreen> {
     if (!isValid) return;
 
     FocusScope.of(context).unfocus();
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          'Signing in as ${_emailController.text.trim()}',
-          style: GoogleFonts.poppins(fontWeight: FontWeight.w600),
-        ),
-      ),
-    );
+    Get.offAll(() => const BottomNavBarScreen());
   }
 
   String? _validateEmail(String? value) {

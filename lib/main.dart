@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:ifinityfx_maraxofficiel/feature/auth/presentation/screen/login_screen.dart';
 import 'src/core/di/controller_dependency_injection.dart';
 import 'src/core/di/external_service_di.dart';
 import 'src/core/di/interface_dependency_injection.dart';
@@ -51,7 +52,7 @@ class _MyAppState extends State<MyApp> {
       //       return null;
       //   }
       // },
-      home: const BottomNavBarScreen(),
+      home: const LoginScreen(),
     );
   }
 }
