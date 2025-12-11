@@ -3,8 +3,8 @@ import 'package:get/get.dart';
 import 'src/core/di/controller_dependency_injection.dart';
 import 'src/core/di/external_service_di.dart';
 import 'src/core/di/interface_dependency_injection.dart';
-import 'src/core/routing/route_names.dart';
 import 'src/core/themes/themes.dart';
+import 'feature/home/presentation/screen/main_tab_screen.dart';
 
 GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 void main() {
@@ -51,7 +51,7 @@ class _MyAppState extends State<MyApp> {
       //       return null;
       //   }
       // },
-      home: Scaffold(body: Text("App"),),
+      home: const BottomNavBarScreen(),
     );
   }
 }
