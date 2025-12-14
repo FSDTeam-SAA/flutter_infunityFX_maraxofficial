@@ -3,7 +3,9 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-
+import 'package:ifinityfx_maraxofficiel/feature/analytics/presentation/screen/ai_chart_analyzer_screen.dart';
+import 'package:ifinityfx_maraxofficiel/feature/chatBot/presentation/screen/ai_chatbot_screen.dart';
+import 'package:ifinityfx_maraxofficiel/feature/market/presentation/screen/market_screen.dart';
 import 'home_screen.dart';
 
 class BottomNavBarScreen extends StatefulWidget {
@@ -25,7 +27,7 @@ class _BottomNavBarScreenState extends State<BottomNavBarScreen>
     _TabItem(
       icon: Icons.show_chart,
       label: 'Analytics',
-      page: _PlaceholderPage(title: 'Analytics'),
+      page: const AiChartAnalyzerScreen(),
     ),
     _TabItem(
       icon: Icons.menu,
@@ -34,14 +36,14 @@ class _BottomNavBarScreenState extends State<BottomNavBarScreen>
       isMenu: true,
     ),
     _TabItem(
-      icon: Icons.account_balance_wallet_outlined,
+      icon: Icons.smart_toy_outlined,
       label: 'Wallet',
-      page: _PlaceholderPage(title: 'Wallet'),
+      page: const AiChatbotScreen(),
     ),
     _TabItem(
       icon: Icons.bar_chart,
-      label: 'Stats',
-      page: _PlaceholderPage(title: 'Stats'),
+      label: 'Market',
+      page: const MarketScreen(),
     ),
   ];
 

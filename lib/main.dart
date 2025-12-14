@@ -4,8 +4,7 @@ import 'package:ifinityfx_maraxofficiel/feature/auth/presentation/screen/login_s
 import 'src/core/di/controller_dependency_injection.dart';
 import 'src/core/di/external_service_di.dart';
 import 'src/core/di/interface_dependency_injection.dart';
-import 'src/core/themes/themes.dart';
-import 'feature/home/presentation/screen/main_tab_screen.dart';
+import 'src/core/themes/themes.dart'; 
 
 GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 void main() {

@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:pinput/pinput.dart';
-
 import '../../../../src/core/constants/app_colors.dart';
 import '../../../../src/core/constants/assets.dart';
+import 'new_password_screen.dart';
 
 class OtpVerifyScreen extends StatefulWidget {
   const OtpVerifyScreen({super.key});
@@ -318,14 +318,7 @@ class _OtpVerifyScreenState extends State<OtpVerifyScreen> {
     if (!isValid) return;
 
     FocusScope.of(context).unfocus();
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          'OTP Verified: ${_otpController.text}',
-          style: GoogleFonts.poppins(fontWeight: FontWeight.w600),
-        ),
-      ),
-    );
+    Get.to(() => const NewPasswordScreen());
   }
 
   void _resendOtp() {
