@@ -3,6 +3,7 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:ifinityfx_maraxofficiel/feature/academy/presentation/screen/academy_screen.dart';
 import 'package:ifinityfx_maraxofficiel/feature/analytics/presentation/screen/ai_chart_analyzer_screen.dart';
 import 'package:ifinityfx_maraxofficiel/feature/chatBot/presentation/screen/ai_chatbot_screen.dart';
 import 'package:ifinityfx_maraxofficiel/feature/market/presentation/screen/market_screen.dart';
@@ -56,7 +57,7 @@ class _BottomNavBarScreenState extends State<BottomNavBarScreen>
     _MenuAction(
       icon: Icons.school_outlined,
       label: 'Learn',
-      page: _PlaceholderPage(title: 'Learn'),
+      page: const AcademyScreen(),
     ),
     _MenuAction(
       icon: Icons.engineering,
