@@ -1,5 +1,5 @@
-import 'package:dio/dio.dart';
 
+import 'package:dio/dio.dart';
 import '../../services/debug/debug_service.dart';
 
   dynamic extractBodyData(Response<dynamic> response) {
