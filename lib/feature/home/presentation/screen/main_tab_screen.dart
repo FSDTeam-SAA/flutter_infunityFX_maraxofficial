@@ -6,7 +6,9 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:ifinityfx_maraxofficiel/feature/academy/presentation/screen/academy_screen.dart';
 import 'package:ifinityfx_maraxofficiel/feature/analytics/presentation/screen/ai_chart_analyzer_screen.dart';
 import 'package:ifinityfx_maraxofficiel/feature/chatBot/presentation/screen/ai_chatbot_screen.dart';
+import 'package:ifinityfx_maraxofficiel/feature/market/presentation/screen/channel_screen.dart';
 import 'package:ifinityfx_maraxofficiel/feature/market/presentation/screen/market_screen.dart';
+import 'package:ifinityfx_maraxofficiel/feature/profile/presentation/screen/profile_screen.dart';
 import 'home_screen.dart';
 
 class BottomNavBarScreen extends StatefulWidget {
@@ -50,19 +52,19 @@ class _BottomNavBarScreenState extends State<BottomNavBarScreen>
 
   final List<_MenuAction> _menuActions = const [
     _MenuAction(
-      icon: Icons.settings,
-      label: 'Settings',
-      page: _PlaceholderPage(title: 'Settings'),
-    ),
-    _MenuAction(
       icon: Icons.school_outlined,
-      label: 'Learn',
+      label: 'Academy',
       page: const AcademyScreen(),
     ),
     _MenuAction(
-      icon: Icons.engineering,
-      label: 'Tools',
-      page: _PlaceholderPage(title: 'Tools'),
+      icon: Icons.tv_outlined,
+      label: ' Channel',
+      page: const ChannelScreen(),
+    ),
+    _MenuAction(
+      icon: Icons.settings_outlined,
+      label: 'Settings',
+      page: const ProfileScreen(),
     ),
   ];
 
@@ -249,10 +251,7 @@ class _BottomNavBarScreenState extends State<BottomNavBarScreen>
             ),
           ],
         ),
-        child: Icon(
-          action.icon,
-          color: Colors.white,
-        ),
+        child: Icon(action.icon, color: Colors.white),
       ),
     );
   }
