@@ -75,7 +75,9 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                         final String current = _currentController.text.trim();
                         final String next = _newController.text.trim();
                         final String confirm = _confirmController.text.trim();
-                        if (current.isEmpty || next.isEmpty || confirm.isEmpty) {
+                        if (current.isEmpty ||
+                            next.isEmpty ||
+                            confirm.isEmpty) {
                           _showMessage(
                             context,
                             'Please complete all password fields.',
@@ -144,36 +146,20 @@ class _OutlinedInputField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
-      decoration: BoxDecoration(
-        color: const Color(0xFF0b2344),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white.withOpacity(0.45)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.15),
-            blurRadius: 12,
-            offset: const Offset(0, 8),
-          ),
-        ],
+    return TextField(
+      controller: controller,
+      obscureText: obscureText,
+      style: GoogleFonts.poppins(
+        color: Colors.white,
+        fontSize: 16,
+        fontWeight: FontWeight.w600,
       ),
-      child: TextField(
-        controller: controller,
-        obscureText: obscureText,
-        style: GoogleFonts.poppins(
-          color: Colors.white,
-          fontSize: 16,
-          fontWeight: FontWeight.w600,
-        ),
-        decoration: InputDecoration(
-          border: InputBorder.none,
-          hintText: hintText,
-          hintStyle: GoogleFonts.poppins(
-            color: Colors.white.withOpacity(0.55),
-            fontWeight: FontWeight.w500,
-          ),
+      decoration: InputDecoration(
+        border: InputBorder.none,
+        hintText: hintText,
+        hintStyle: GoogleFonts.poppins(
+          color: Colors.white.withOpacity(0.55),
+          fontWeight: FontWeight.w500,
         ),
       ),
     );
