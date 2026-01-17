@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:ifinityfx_maraxofficiel/core/notifiers/snackbar_notifier.dart';
+import 'package:ifinityfx_maraxofficiel/feature/auth/controller/register_controller.dart';
+import 'package:ifinityfx_maraxofficiel/feature/auth/presentation/screen/login_screen.dart';
 
 import '../../../../src/core/constants/app_colors.dart';
 import '../../../../src/core/constants/assets.dart';
@@ -19,11 +23,19 @@ class _SignupScreenState extends State<SignupScreen> {
   final TextEditingController _passwordController = TextEditingController();
   final TextEditingController _confirmPasswordController =
       TextEditingController();
+  late final RegisterScreenController _registerController;
 
   bool _obscurePassword = true;
   bool _obscureConfirm = true;
   bool _agreeTerms = false;
   bool _showTermsError = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _registerController =
+        RegisterScreenController(SnackbarNotifier(context: context));
+  }
 
   @override
   void dispose() {
@@ -32,6 +44,7 @@ class _SignupScreenState extends State<SignupScreen> {
     _phoneController.dispose();
     _passwordController.dispose();
     _confirmPasswordController.dispose();
+    _registerController.dispose();
     super.dispose();
   }
 
@@ -530,9 +543,7 @@ class _SignupScreenState extends State<SignupScreen> {
           ),
         ),
         TextButton(
-          onPressed: () => ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(const SnackBar(content: Text('Sign in Here tapped'))),
+          onPressed: () => Get.offAll(() => const LoginScreen()),
           style: TextButton.styleFrom(
             padding: EdgeInsets.zero,
             foregroundColor: const Color(0xFF1c73c9),
@@ -547,7 +558,7 @@ class _SignupScreenState extends State<SignupScreen> {
     );
   }
 
-  void _submit() {
+  Future<void> _submit() async {
     final bool isValid = _formKey.currentState?.validate() ?? false;
     final bool termsOk = _agreeTerms;
 
@@ -555,13 +566,14 @@ class _SignupScreenState extends State<SignupScreen> {
     if (!isValid || !termsOk) return;
 
     FocusScope.of(context).unfocus();
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          'Signing up ${_emailController.text.trim()}',
-          style: GoogleFonts.poppins(fontWeight: FontWeight.w600),
-        ),
-      ),
+    _registerController.name = _nameController.text.trim();
+    _registerController.email = _emailController.text.trim();
+    _registerController.phone = _phoneController.text.trim();
+    _registerController.password = _passwordController.text;
+    _registerController.confirmPassword = _confirmPasswordController.text;
+
+    await _registerController.register(
+      onSuccessNavigate: () => Get.offAll(() => const LoginScreen()),
     );
   }
 

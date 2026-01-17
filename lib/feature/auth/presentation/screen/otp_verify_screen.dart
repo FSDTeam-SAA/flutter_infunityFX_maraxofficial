@@ -1,13 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:ifinityfx_maraxofficiel/core/notifiers/snackbar_notifier.dart';
+import 'package:ifinityfx_maraxofficiel/feature/auth/controller/forget_password_controller.dart';
+import 'package:ifinityfx_maraxofficiel/feature/auth/controller/verify_email_controller.dart';
 import 'package:pinput/pinput.dart';
 import '../../../../src/core/constants/app_colors.dart';
 import '../../../../src/core/constants/assets.dart';
 import 'new_password_screen.dart';
 
 class OtpVerifyScreen extends StatefulWidget {
-  const OtpVerifyScreen({super.key});
+  const OtpVerifyScreen({super.key, required this.email});
+
+  final String email;
 
   @override
   State<OtpVerifyScreen> createState() => _OtpVerifyScreenState();
@@ -16,10 +21,22 @@ class OtpVerifyScreen extends StatefulWidget {
 class _OtpVerifyScreenState extends State<OtpVerifyScreen> {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   final TextEditingController _otpController = TextEditingController();
+  late final VerifyEmailController _verifyEmailController;
+  late final ForgetPasswordController _forgetPasswordController;
+
+  @override
+  void initState() {
+    super.initState();
+    final snackbarNotifier = SnackbarNotifier(context: context);
+    _verifyEmailController = VerifyEmailController(snackbarNotifier);
+    _forgetPasswordController = ForgetPasswordController(snackbarNotifier);
+  }
 
   @override
   void dispose() {
     _otpController.dispose();
+    _verifyEmailController.dispose();
+    _forgetPasswordController.dispose();
     super.dispose();
   }
 
@@ -313,22 +330,29 @@ class _OtpVerifyScreenState extends State<OtpVerifyScreen> {
     );
   }
 
-  void _submit() {
+  Future<void> _submit() async {
     final bool isValid = _formKey.currentState?.validate() ?? false;
     if (!isValid) return;
 
     FocusScope.of(context).unfocus();
-    Get.to(() => const NewPasswordScreen());
+    _verifyEmailController.email = widget.email;
+    _verifyEmailController.otp = _otpController.text.trim();
+    await _verifyEmailController.verifyEmail(
+      onSuccess: () {
+        Get.to(
+          () => NewPasswordScreen(
+            email: widget.email,
+            otp: _otpController.text.trim(),
+          ),
+        );
+      },
+    );
   }
 
-  void _resendOtp() {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          'OTP resent',
-          style: GoogleFonts.poppins(fontWeight: FontWeight.w600),
-        ),
-      ),
+  Future<void> _resendOtp() async {
+    _forgetPasswordController.email = widget.email;
+    await _forgetPasswordController.sendForgetPasswordRequest(
+      onSuccess: () {},
     );
   }
 

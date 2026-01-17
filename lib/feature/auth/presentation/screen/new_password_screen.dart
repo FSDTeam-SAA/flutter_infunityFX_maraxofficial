@@ -1,13 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:ifinityfx_maraxofficiel/core/notifiers/snackbar_notifier.dart';
+import 'package:ifinityfx_maraxofficiel/feature/auth/controller/reset_password_controller.dart';
 
 import '../../../../src/core/constants/app_colors.dart';
 import '../../../../src/core/constants/assets.dart';
 import 'login_screen.dart';
 
 class NewPasswordScreen extends StatefulWidget {
-  const NewPasswordScreen({super.key});
+  const NewPasswordScreen({
+    super.key,
+    required this.email,
+    required this.otp,
+  });
+
+  final String email;
+  final String otp;
 
   @override
   State<NewPasswordScreen> createState() => _NewPasswordScreenState();
@@ -18,14 +27,23 @@ class _NewPasswordScreenState extends State<NewPasswordScreen> {
   final TextEditingController _passwordController = TextEditingController();
   final TextEditingController _confirmPasswordController =
       TextEditingController();
+  late final ResetPasswordController _resetPasswordController;
 
   bool _obscurePassword = true;
   bool _obscureConfirm = true;
 
   @override
+  void initState() {
+    super.initState();
+    _resetPasswordController =
+        ResetPasswordController(SnackbarNotifier(context: context));
+  }
+
+  @override
   void dispose() {
     _passwordController.dispose();
     _confirmPasswordController.dispose();
+    _resetPasswordController.dispose();
     super.dispose();
   }
 
@@ -440,20 +458,21 @@ class _NewPasswordScreenState extends State<NewPasswordScreen> {
     );
   }
 
-  void _submit() {
+  Future<void> _submit() async {
     final bool isValid = _formKey.currentState?.validate() ?? false;
     if (!isValid) return;
 
     FocusScope.of(context).unfocus();
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          'Password reset successfully',
-          style: GoogleFonts.poppins(fontWeight: FontWeight.w600),
-        ),
-      ),
+    _resetPasswordController.email = widget.email;
+    _resetPasswordController.otp = widget.otp;
+    _resetPasswordController.password = _passwordController.text;
+    _resetPasswordController.confirmPassword = _confirmPasswordController.text;
+
+    await _resetPasswordController.resetPassword(
+      onSuccess: () {
+        Get.offAll(() => const LoginScreen());
+      },
     );
-    Get.offAll(() => const LoginScreen());
   }
 
   String? _validatePassword(String? value) {

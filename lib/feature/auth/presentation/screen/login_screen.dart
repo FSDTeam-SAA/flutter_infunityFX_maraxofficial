@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:ifinityfx_maraxofficiel/core/notifiers/snackbar_notifier.dart';
+import 'package:ifinityfx_maraxofficiel/feature/auth/controller/login_controller.dart';
 import 'package:ifinityfx_maraxofficiel/feature/auth/presentation/screen/signup_screen.dart';
 import 'package:ifinityfx_maraxofficiel/feature/home/presentation/screen/main_tab_screen.dart';
 import 'package:ifinityfx_maraxofficiel/feature/auth/presentation/screen/reset_password_screen.dart';
@@ -19,14 +21,24 @@ class _LoginScreenState extends State<LoginScreen> {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
+  late final SnackbarNotifier _snackbarNotifier;
+  late final LoginsScreenController _loginController;
 
   bool _rememberMe = false;
   bool _obscurePassword = true;
 
   @override
+  void initState() {
+    super.initState();
+    _snackbarNotifier = SnackbarNotifier(context: context);
+    _loginController = LoginsScreenController(_snackbarNotifier);
+  }
+
+  @override
   void dispose() {
     _emailController.dispose();
     _passwordController.dispose();
+    _loginController.dispose();
     super.dispose();
   }
 
@@ -450,12 +462,25 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  void _submit() {
+  Future<void> _submit() async {
     final bool isValid = _formKey.currentState?.validate() ?? false;
     if (!isValid) return;
 
     FocusScope.of(context).unfocus();
-    Get.offAll(() => const BottomNavBarScreen());
+    _loginController.email = _emailController.text.trim();
+    _loginController.password = _passwordController.text;
+
+    final didLogin = await _loginController.login(
+      needVerification: () {
+        _snackbarNotifier.notifyError(
+          message: 'Please verify your email before logging in.',
+        );
+      },
+    );
+
+    if (didLogin) {
+      Get.offAll(() => const BottomNavBarScreen());
+    }
   }
 
   String? _validateEmail(String? value) {

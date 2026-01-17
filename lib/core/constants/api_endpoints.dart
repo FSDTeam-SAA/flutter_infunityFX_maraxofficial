@@ -14,8 +14,6 @@ base class ApiEndpoints {
 
   static const String me = _Auth.me;
 
-  static const String verifyCode = _Auth.verifyCode;
-
   static const String verifyEmail = _Auth.verifyEmail;
 
   //static const String registerVerify = _Auth.registerVerify;
@@ -27,8 +25,6 @@ base class ApiEndpoints {
   static const String changePassword = _Auth.changePassword;
 
   static const String resetPassword = _Auth.resetPassword;
-
-  static const String createNewPassword = _Auth.resetPassword;
 
   /// ### post
   static const String refreshToken = _Auth.refreshToken;
@@ -157,8 +153,8 @@ class _RemoteServer {
 }
 
 class _LocalHostWifi {
-  static const String socketUrl = 'http://localhost:5003';
-  static const String baseUrl = 'http://10.10.5.94:5000/api/v1';
+  static const String socketUrl = 'http://localhost:5000';
+  static const String baseUrl = 'http://localhost:5000/api/v1';
 }
 
 class _Auth {
@@ -170,7 +166,6 @@ class _Auth {
   static const String me = '$_authRoute/me';
   static const String forgetPassword = '$_authRoute/forget';
   static const String refreshToken = '$_authRoute/refresh-token';
-  static const String verifyCode = '$_authRoute/verify';
   static const String verifyEmail = '$_authRoute/verify';
   //static const String registerVerify = '$_authRoute/verify-otp';
   static const String changePassword = '$_authRoute/change-password';

@@ -1,6 +1,7 @@
 
 import 'package:dio/dio.dart';
 import 'package:flutter/rendering.dart';
+import 'package:ifinityfx_maraxofficiel/feature/auth/model/refresh_token_request_model.dart';
 
 import '../../utils/helpers/format_response_data.dart';
 import '../debug/debug_service.dart';
@@ -39,9 +40,10 @@ class RefreshTokenManager implements RefreshTokenManagerInterface{
   @override
   Future<RefreshTokenResponse> refreshToken({required String refreshToken}) async{
     AuthDebugger().dekhao("Refreshing token with url: $url, refreshToken: $refreshToken");
-    final response = await _dio.post(url, data: {
-      "refreshToken": refreshToken,
-    });
+    final response = await _dio.post(
+      url,
+      data: RefreshTokenRequestModel(refreshToken: refreshToken).toJson(),
+    );
     debugPrint("Refresh token response: ${response.data}");
     final data = extractBodyData(response);
     return RefreshTokenResponse(
@@ -66,5 +68,4 @@ class RefreshTokenManager implements RefreshTokenManagerInterface{
     return request.path.contains(url);
   }
 }
-
 

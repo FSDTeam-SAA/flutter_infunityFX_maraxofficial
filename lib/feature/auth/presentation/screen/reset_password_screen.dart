@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:ifinityfx_maraxofficiel/core/notifiers/snackbar_notifier.dart';
+import 'package:ifinityfx_maraxofficiel/feature/auth/controller/forget_password_controller.dart';
 
 import '../../../../src/core/constants/app_colors.dart';
 import '../../../../src/core/constants/assets.dart';
@@ -16,10 +18,19 @@ class ResetPasswordScreen extends StatefulWidget {
 class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   final TextEditingController _emailController = TextEditingController();
+  late final ForgetPasswordController _forgetPasswordController;
+
+  @override
+  void initState() {
+    super.initState();
+    _forgetPasswordController =
+        ForgetPasswordController(SnackbarNotifier(context: context));
+  }
 
   @override
   void dispose() {
     _emailController.dispose();
+    _forgetPasswordController.dispose();
     super.dispose();
   }
 
@@ -394,12 +405,17 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
     );
   }
 
-  void _submit() {
+  Future<void> _submit() async {
     final bool isValid = _formKey.currentState?.validate() ?? false;
     if (!isValid) return;
 
     FocusScope.of(context).unfocus();
-    Get.to(() => const OtpVerifyScreen());
+    _forgetPasswordController.email = _emailController.text.trim();
+    await _forgetPasswordController.sendForgetPasswordRequest(
+      onSuccess: () {
+        Get.to(() => OtpVerifyScreen(email: _emailController.text.trim()));
+      },
+    );
   }
 
   String? _validateEmail(String? value) {
