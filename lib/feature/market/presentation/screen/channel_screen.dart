@@ -81,6 +81,15 @@ class _ChannelScreenState extends State<ChannelScreen> {
   Widget _buildHeader() {
     return Row(
       children: [
+        IconButton(
+          onPressed: () => Navigator.of(context).maybePop(),
+          icon: const Icon(
+            Icons.arrow_back_ios_new,
+            color: Colors.white,
+            size: 20,
+          ),
+        ),
+        const SizedBox(width: 6),
         Text(
           'Markets',
           style: GoogleFonts.poppins(

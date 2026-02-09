@@ -1,5 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:ifinityfx_maraxofficiel/core/services/app_pigeon/app_pigeon.dart';
+import 'package:ifinityfx_maraxofficiel/feature/profile/implement/profile_interface_impl.dart';
+import 'package:ifinityfx_maraxofficiel/feature/profile/interface/profile_interface.dart';
+import 'package:ifinityfx_maraxofficiel/feature/profile/model/profile_response_model.dart';
 import 'package:ifinityfx_maraxofficiel/src/core/constants/assets.dart';
 import 'package:ifinityfx_maraxofficiel/feature/profile/presentation/screen/change_password_screen.dart';
 import 'package:ifinityfx_maraxofficiel/feature/profile/presentation/screen/edit_profile_screen.dart';
@@ -15,6 +20,9 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
+  ProfileData? _profile;
+  bool _isLoading = true;
+
   final List<_SettingItem> _settings = const [
     _SettingItem(
       icon: Icons.edit_outlined,
@@ -55,6 +63,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
   ];
 
   @override
+  void initState() {
+    super.initState();
+    _fetchProfile();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final Size size = MediaQuery.sizeOf(context);
     final double horizontalPadding = _clampDouble(size.width * 0.055, 18, 26);
@@ -80,7 +94,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _profileCard(),
+                Row(
+                  children: [
+                    IconButton(
+                      onPressed: () => Navigator.of(context).maybePop(),
+                      icon: const Icon(
+                        Icons.arrow_back_ios_new,
+                        color: Colors.white,
+                        size: 20,
+                      ),
+                    ),
+                    const Spacer(),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                _profileCard(profile: _profile, isLoading: _isLoading),
                 const SizedBox(height: 18),
                 _sectionTitle(
                   icon: Icons.account_balance_wallet_outlined,
@@ -100,7 +128,58 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  Widget _profileCard() {
+  Future<void> _fetchProfile() async {
+    setState(() => _isLoading = true);
+    final profileInterface = _resolveProfileInterface();
+    if (profileInterface == null) {
+      setState(() => _isLoading = false);
+      _showSnackBar('Profile service unavailable. Please restart the app.');
+      return;
+    }
+    final result = await profileInterface.fetchProfile();
+    if (!mounted) return;
+    result.fold(
+      (failure) {
+        _showSnackBar(failure.uiMessage);
+        setState(() {
+          _isLoading = false;
+          _profile = null;
+        });
+      },
+      (success) {
+        setState(() {
+          _isLoading = false;
+          _profile = success.data;
+        });
+      },
+    );
+  }
+
+  ProfileInterface? _resolveProfileInterface() {
+    if (Get.isRegistered<ProfileInterface>()) {
+      return Get.find<ProfileInterface>();
+    }
+    if (!Get.isRegistered<AppPigeon>()) {
+      return null;
+    }
+    return Get.put<ProfileInterface>(
+      ProfileInterfaceImpl(appPigeon: Get.find<AppPigeon>()),
+    );
+  }
+
+  Widget _profileCard({required ProfileData? profile, bool isLoading = false}) {
+    final String name = isLoading
+        ? 'Loading profile...'
+        : (profile?.name?.trim().isNotEmpty ?? false)
+            ? profile!.name!.trim()
+            : 'Your profile';
+    final String subtitle = isLoading
+        ? 'Please wait'
+        : (profile?.email?.trim().isNotEmpty ?? false)
+            ? profile!.email!.trim()
+            : 'Welcome back';
+    final String avatarUrl = profile?.avatarUrl ?? '';
+
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 18),
@@ -143,15 +222,37 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ],
                 ),
                 child: ClipOval(
-                  child: Image.asset(
-                    Assets.appLogo,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => const Icon(
-                      Icons.person,
-                      color: Colors.white70,
-                      size: 26,
-                    ),
-                  ),
+                  child: isLoading
+                      ? const Center(
+                          child: SizedBox(
+                            width: 22,
+                            height: 22,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              valueColor:
+                                  AlwaysStoppedAnimation<Color>(Colors.white),
+                            ),
+                          ),
+                        )
+                      : avatarUrl.isNotEmpty
+                          ? Image.network(
+                              avatarUrl,
+                              fit: BoxFit.cover,
+                              errorBuilder: (_, __, ___) => const Icon(
+                                Icons.person,
+                                color: Colors.white70,
+                                size: 26,
+                              ),
+                            )
+                          : Image.asset(
+                              Assets.appLogo,
+                              fit: BoxFit.cover,
+                              errorBuilder: (_, __, ___) => const Icon(
+                                Icons.person,
+                                color: Colors.white70,
+                                size: 26,
+                              ),
+                            ),
                 ),
               ),
               const SizedBox(width: 12),
@@ -160,7 +261,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Madiha Aroa',
+                      name,
                       style: GoogleFonts.poppins(
                         color: Colors.white,
                         fontSize: 18,
@@ -169,7 +270,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'Welcome back',
+                      subtitle,
                       style: GoogleFonts.poppins(
                         color: Colors.white.withOpacity(0.75),
                         fontSize: 13,

@@ -142,14 +142,7 @@ class _AcademyScreenState extends State<AcademyScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const SizedBox(height: 6),
-                    Text(
-                      'Trading Academy',
-                      style: GoogleFonts.poppins(
-                        color: Colors.white,
-                        fontSize: 26,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
+                    _buildHeader(),
                     const SizedBox(height: 14),
                     _tabs(),
                     const SizedBox(height: 16),
@@ -190,6 +183,30 @@ class _AcademyScreenState extends State<AcademyScreen> {
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildHeader() {
+    return Row(
+      children: [
+        IconButton(
+          onPressed: () => Navigator.of(context).maybePop(),
+          icon: const Icon(
+            Icons.arrow_back_ios_new,
+            color: Colors.white,
+            size: 20,
+          ),
+        ),
+        const SizedBox(width: 6),
+        Text(
+          'Trading Academy',
+          style: GoogleFonts.poppins(
+            color: Colors.white,
+            fontSize: 26,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ],
     );
   }
 
