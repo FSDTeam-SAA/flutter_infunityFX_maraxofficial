@@ -85,6 +85,13 @@ base class ApiEndpoints {
 
   static const String status = _User.status;
 
+  // ---------------------- MT4/MT5 -----------------------------
+  /// ### post
+  static const String mtConnect = _Mt.connect;
+
+  /// ### get
+  static const String mtList = _Mt.list;
+
   // ---------------------- LICENSE -----------------------------
   /// ### post
   static const String createLicense = _License.create;
@@ -154,7 +161,7 @@ class _RemoteServer {
 
 class _LocalHostWifi {
   static const String socketUrl = 'http://localhost:5000';
-  static const String baseUrl = 'https://api.drivestatusllc.com/api/v1';
+  static const String baseUrl = 'http://localhost:5000/api/v1';
 }
 
 class _Auth {
@@ -223,6 +230,13 @@ class _User {
   static const String allUser = '$_userRoute/all-user';
   static const String setVisibility = '$_userRoute/visibility';
   static const String status = '$_userRoute/status';
+}
+
+// ---------------------- MT4/MT5 -----------------------------
+class _Mt {
+  static const String _mtRoute = '${ApiEndpoints.baseUrl}/mt';
+  static const String connect = '$_mtRoute/connect';
+  static const String list = '$_mtRoute/list';
 }
 
 // ---------------------- LICENSE -----------------------------

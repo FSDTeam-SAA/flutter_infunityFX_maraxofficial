@@ -4,8 +4,10 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:ifinityfx_maraxofficiel/core/services/app_pigeon/app_pigeon.dart';
 import 'package:ifinityfx_maraxofficiel/feature/profile/implement/profile_interface_impl.dart';
 import 'package:ifinityfx_maraxofficiel/feature/profile/interface/profile_interface.dart';
+import 'package:ifinityfx_maraxofficiel/feature/profile/model/mt_account_model.dart';
 import 'package:ifinityfx_maraxofficiel/feature/profile/model/profile_response_model.dart';
 import 'package:ifinityfx_maraxofficiel/src/core/constants/assets.dart';
+import 'package:ifinityfx_maraxofficiel/feature/profile/presentation/screen/add_mt_account_screen.dart';
 import 'package:ifinityfx_maraxofficiel/feature/profile/presentation/screen/change_password_screen.dart';
 import 'package:ifinityfx_maraxofficiel/feature/profile/presentation/screen/edit_profile_screen.dart';
 import 'package:ifinityfx_maraxofficiel/feature/profile/presentation/screen/faq_screen.dart';
@@ -22,6 +24,9 @@ class ProfileScreen extends StatefulWidget {
 class _ProfileScreenState extends State<ProfileScreen> {
   ProfileData? _profile;
   bool _isLoading = true;
+  bool _isMtLoading = true;
+  String? _mtError;
+  List<MtAccount> _mtAccounts = [];
 
   final List<_SettingItem> _settings = const [
     _SettingItem(
@@ -66,6 +71,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   void initState() {
     super.initState();
     _fetchProfile();
+    _fetchMtAccounts();
   }
 
   @override
@@ -150,6 +156,39 @@ class _ProfileScreenState extends State<ProfileScreen> {
         setState(() {
           _isLoading = false;
           _profile = success.data;
+        });
+      },
+    );
+  }
+
+  Future<void> _fetchMtAccounts() async {
+    setState(() {
+      _isMtLoading = true;
+      _mtError = null;
+    });
+    final profileInterface = _resolveProfileInterface();
+    if (profileInterface == null) {
+      setState(() {
+        _isMtLoading = false;
+        _mtError = 'Connection service unavailable.';
+      });
+      return;
+    }
+    final result = await profileInterface.fetchMtAccounts();
+    if (!mounted) return;
+    result.fold(
+      (failure) {
+        setState(() {
+          _isMtLoading = false;
+          _mtAccounts = [];
+          _mtError = failure.uiMessage;
+        });
+      },
+      (success) {
+        setState(() {
+          _isMtLoading = false;
+          _mtAccounts = success.data ?? [];
+          _mtError = null;
         });
       },
     );
@@ -374,51 +413,152 @@ class _ProfileScreenState extends State<ProfileScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'MetaTrader 4 - Demo',
+            'Connected Accounts',
             style: GoogleFonts.poppins(
               color: Colors.white,
               fontSize: 17,
               fontWeight: FontWeight.w700,
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 12),
+          if (_isMtLoading) _connectionLoading(),
+          if (!_isMtLoading && _mtError != null) _connectionError(),
+          if (!_isMtLoading && _mtError == null && _mtAccounts.isEmpty)
+            _connectionEmpty(),
+          if (!_isMtLoading && _mtAccounts.isNotEmpty) ...[
+            for (int i = 0; i < _mtAccounts.length; i++) ...[
+              _connectionItem(_mtAccounts[i]),
+              if (i != _mtAccounts.length - 1) const SizedBox(height: 12),
+            ],
+          ],
+          const SizedBox(height: 16),
+          _solidButton(
+            label: 'Add Another Account',
+            onTap: _openAddAccount,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _connectionLoading() {
+    return Row(
+      children: [
+        const SizedBox(
+          width: 18,
+          height: 18,
+          child: CircularProgressIndicator(
+            strokeWidth: 2,
+            valueColor: AlwaysStoppedAnimation<Color>(Colors.white70),
+          ),
+        ),
+        const SizedBox(width: 10),
+        Text(
+          'Loading connections...',
+          style: GoogleFonts.poppins(
+            color: Colors.white.withOpacity(0.75),
+            fontSize: 13,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _connectionError() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          _mtError ?? 'Unable to load accounts.',
+          style: GoogleFonts.poppins(
+            color: Colors.white.withOpacity(0.75),
+            fontSize: 13,
+          ),
+        ),
+        const SizedBox(height: 10),
+        _ghostButton(
+          label: 'Retry',
+          textColor: const Color(0xFF1c73c9),
+          background: Colors.white.withOpacity(0.12),
+          onTap: _fetchMtAccounts,
+        ),
+      ],
+    );
+  }
+
+  Widget _connectionEmpty() {
+    return Text(
+      'No MT4/MT5 accounts connected yet.',
+      style: GoogleFonts.poppins(
+        color: Colors.white.withOpacity(0.72),
+        fontSize: 13,
+      ),
+    );
+  }
+
+  Widget _connectionItem(MtAccount account) {
+    final Color statusColor =
+        account.connected ? const Color(0xFF76f89f) : const Color(0xFFFFC170);
+    final String statusLabel =
+        account.connected ? 'Connected' : (account.status.isEmpty ? 'Pending' : account.status);
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+      decoration: BoxDecoration(
+        color: const Color(0xFF062446),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: Colors.white.withOpacity(0.06)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
           Text(
-            'Server: XMGlobal-Demo',
+            account.displayPlatform,
             style: GoogleFonts.poppins(
-              color: Colors.white.withOpacity(0.72),
-              fontSize: 13,
+              color: Colors.white,
+              fontSize: 15,
+              fontWeight: FontWeight.w700,
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 6),
+          Text(
+            'Broker: ${account.displayBroker}',
+            style: GoogleFonts.poppins(
+              color: Colors.white.withOpacity(0.72),
+              fontSize: 12,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'Account: ${account.displayAccountNumber}',
+            style: GoogleFonts.poppins(
+              color: Colors.white.withOpacity(0.72),
+              fontSize: 12,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'Server: ${account.displayServer}',
+            style: GoogleFonts.poppins(
+              color: Colors.white.withOpacity(0.72),
+              fontSize: 12,
+            ),
+          ),
+          const SizedBox(height: 8),
           Row(
             children: [
-              const Icon(
-                Icons.check_circle,
-                color: Color(0xFF76f89f),
-                size: 18,
-              ),
+              Icon(Icons.check_circle, color: statusColor, size: 16),
               const SizedBox(width: 6),
               Text(
-                'Connected',
+                statusLabel,
                 style: GoogleFonts.poppins(
-                  color: const Color(0xFF76f89f),
-                  fontSize: 13,
+                  color: statusColor,
+                  fontSize: 12,
                   fontWeight: FontWeight.w600,
                 ),
               ),
             ],
-          ),
-          const SizedBox(height: 18),
-          _ghostButton(
-            label: 'Remove',
-            textColor: const Color(0xFFFF6B6B),
-            background: const Color(0xFFFFE2E2),
-            onTap: () => _showSnackBar('Remove account'),
-          ),
-          const SizedBox(height: 12),
-          _solidButton(
-            label: 'Add Another Account',
-            onTap: () => _showSnackBar('Add another account'),
           ),
         ],
       ),
@@ -608,8 +748,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
-  void _pushScreen(Widget screen) {
-    Navigator.of(context).push(MaterialPageRoute(builder: (_) => screen));
+  Future<T?> _pushScreen<T>(Widget screen) {
+    return Navigator.of(context).push(MaterialPageRoute(builder: (_) => screen));
+  }
+
+  Future<void> _openAddAccount() async {
+    final result = await _pushScreen<bool>(const AddMtAccountScreen());
+    if (result == true) {
+      _fetchMtAccounts();
+    }
   }
 }
 
