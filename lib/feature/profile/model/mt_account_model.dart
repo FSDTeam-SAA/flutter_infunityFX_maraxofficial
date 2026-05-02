@@ -1,13 +1,15 @@
 class MtConnectRequest {
   final String broker;
-  final String accountNumber;
+  final String accountName;
+  final String login;
   final String password;
   final String server;
   final String platform;
 
   const MtConnectRequest({
     required this.broker,
-    required this.accountNumber,
+    required this.accountName,
+    required this.login,
     required this.password,
     required this.server,
     required this.platform,
@@ -16,7 +18,9 @@ class MtConnectRequest {
   Map<String, dynamic> toJson() {
     return {
       'broker': broker,
-      'accountNumber': accountNumber,
+      'accountName': accountName,
+      'login': login,
+      'accountNumber': login,
       'password': password,
       'server': server,
       'platform': platform,
@@ -27,6 +31,7 @@ class MtConnectRequest {
 class MtAccount {
   final String id;
   final String broker;
+  final String accountName;
   final String accountNumber;
   final String server;
   final String platform;
@@ -36,6 +41,7 @@ class MtAccount {
   const MtAccount({
     required this.id,
     required this.broker,
+    required this.accountName,
     required this.accountNumber,
     required this.server,
     required this.platform,
@@ -44,19 +50,19 @@ class MtAccount {
   });
 
   factory MtAccount.fromJson(Map<String, dynamic> json) {
-    String readString(dynamic value) => value?.toString().trim() ?? '';
-
     return MtAccount(
-      id: readString(json['_id'] ?? json['id']),
-      broker: readString(json['broker'] ?? json['brokerName']),
-      accountNumber: readString(
+      id: _readString(json['_id'] ?? json['id']),
+      broker: _readString(json['broker'] ?? json['brokerName']),
+      accountName: _readString(json['accountName'] ?? json['name']),
+      accountNumber: _readString(
         json['accountNumber'] ?? json['account'] ?? json['login'],
       ),
-      server: readString(json['server']),
-      platform: readString(json['platform'] ?? json['type']),
-      status: readString(json['status'] ?? json['connectionStatus']),
-      isConnected:
-          json['isConnected'] is bool ? json['isConnected'] as bool : null,
+      server: _readString(json['server']),
+      platform: _readString(json['platform'] ?? json['type']),
+      status: _readString(json['status'] ?? json['connectionStatus']),
+      isConnected: json['isConnected'] is bool
+          ? json['isConnected'] as bool
+          : null,
     );
   }
 
@@ -81,8 +87,96 @@ class MtAccount {
 
   String get displayBroker => broker.isEmpty ? 'Broker' : broker;
 
+  String get displayAccountName =>
+      accountName.isEmpty ? displayAccountNumber : accountName;
+
   String get displayServer => server.isEmpty ? 'Server' : server;
 
   String get displayAccountNumber =>
       accountNumber.isEmpty ? 'Account' : accountNumber;
+}
+
+class MtAccountSummary {
+  final MtAccount account;
+  final double balance;
+  final double equity;
+  final double leverage;
+  final String currency;
+  final int positionsCount;
+  final int ordersCount;
+  final DateTime? lastSyncAt;
+
+  const MtAccountSummary({
+    required this.account,
+    required this.balance,
+    required this.equity,
+    required this.leverage,
+    required this.currency,
+    required this.positionsCount,
+    required this.ordersCount,
+    required this.lastSyncAt,
+  });
+
+  factory MtAccountSummary.fromJson(Map<String, dynamic> json) {
+    final Map<String, dynamic> payload = json['data'] is Map
+        ? Map<String, dynamic>.from(json['data'] as Map)
+        : json;
+    final Map<String, dynamic> accountPayload = payload['account'] is Map
+        ? Map<String, dynamic>.from(payload['account'] as Map)
+        : <String, dynamic>{};
+    final Map<String, dynamic> summaryPayload = payload['summary'] is Map
+        ? Map<String, dynamic>.from(payload['summary'] as Map)
+        : <String, dynamic>{};
+    final Map<String, dynamic> infoPayload =
+        summaryPayload['accountInformation'] is Map
+        ? Map<String, dynamic>.from(summaryPayload['accountInformation'] as Map)
+        : <String, dynamic>{};
+
+    final positions = summaryPayload['positions'];
+    final orders = summaryPayload['orders'];
+
+    return MtAccountSummary(
+      account: MtAccount.fromJson(
+        accountPayload.isNotEmpty ? accountPayload : payload,
+      ),
+      balance: _readDouble(infoPayload['balance'] ?? accountPayload['balance']),
+      equity: _readDouble(infoPayload['equity'] ?? accountPayload['equity']),
+      leverage: _readDouble(
+        infoPayload['leverage'] ?? accountPayload['leverage'],
+      ),
+      currency: _readString(
+        infoPayload['currency'] ?? accountPayload['currency'],
+      ),
+      positionsCount: _readInt(
+        summaryPayload['positionsCount'] ??
+            (positions is List
+                ? positions.length
+                : accountPayload['openPositions']),
+      ),
+      ordersCount: _readInt(
+        summaryPayload['ordersCount'] ?? (orders is List ? orders.length : 0),
+      ),
+      lastSyncAt: _readDateTime(accountPayload['lastSyncAt']),
+    );
+  }
+
+  String get displayCurrency => currency.isEmpty ? 'USD' : currency;
+}
+
+String _readString(dynamic value) => value?.toString().trim() ?? '';
+
+double _readDouble(dynamic value) {
+  if (value is num) return value.toDouble();
+  return double.tryParse(_readString(value)) ?? 0;
+}
+
+int _readInt(dynamic value) {
+  if (value is num) return value.toInt();
+  return int.tryParse(_readString(value)) ?? 0;
+}
+
+DateTime? _readDateTime(dynamic value) {
+  final raw = _readString(value);
+  if (raw.isEmpty) return null;
+  return DateTime.tryParse(raw);
 }

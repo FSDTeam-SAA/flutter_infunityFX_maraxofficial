@@ -16,7 +16,8 @@ class AddMtAccountScreen extends StatefulWidget {
 class _AddMtAccountScreenState extends State<AddMtAccountScreen> {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   final TextEditingController _brokerController = TextEditingController();
-  final TextEditingController _accountNumberController = TextEditingController();
+  final TextEditingController _accountNameController = TextEditingController();
+  final TextEditingController _loginController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
   final TextEditingController _serverController = TextEditingController();
 
@@ -27,7 +28,8 @@ class _AddMtAccountScreenState extends State<AddMtAccountScreen> {
   @override
   void dispose() {
     _brokerController.dispose();
-    _accountNumberController.dispose();
+    _accountNameController.dispose();
+    _loginController.dispose();
     _passwordController.dispose();
     _serverController.dispose();
     super.dispose();
@@ -50,7 +52,12 @@ class _AddMtAccountScreenState extends State<AddMtAccountScreen> {
         ),
         child: SafeArea(
           child: SingleChildScrollView(
-            padding: EdgeInsets.fromLTRB(horizontalPadding, 16, horizontalPadding, 32),
+            padding: EdgeInsets.fromLTRB(
+              horizontalPadding,
+              16,
+              horizontalPadding,
+              32,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -94,7 +101,9 @@ class _AddMtAccountScreenState extends State<AddMtAccountScreen> {
                       end: Alignment.bottomRight,
                     ),
                     borderRadius: BorderRadius.circular(18),
-                    border: Border.all(color: const Color(0xFF1c71c7).withOpacity(0.55)),
+                    border: Border.all(
+                      color: const Color(0xFF1c71c7).withOpacity(0.55),
+                    ),
                     boxShadow: [
                       BoxShadow(
                         color: Colors.black.withOpacity(0.2),
@@ -116,19 +125,33 @@ class _AddMtAccountScreenState extends State<AddMtAccountScreen> {
                           hint: 'e.g. demo-broker',
                           icon: Icons.apartment_outlined,
                           fieldHeight: fieldHeight,
-                          validator: (value) => _validateRequired(value, 'Broker'),
+                          validator: (value) =>
+                              _validateRequired(value, 'Broker'),
                         ),
                         const SizedBox(height: 16),
-                        _buildLabel('Account Number'),
+                        _buildLabel('Account Name'),
                         const SizedBox(height: 8),
                         _buildTextField(
-                          controller: _accountNumberController,
-                          hint: 'e.g. 123456789',
+                          controller: _accountNameController,
+                          hint: 'e.g. Maxime Martin',
+                          icon: Icons.person_outline,
+                          fieldHeight: fieldHeight,
+                          validator: (value) =>
+                              _validateRequired(value, 'Account name'),
+                        ),
+                        const SizedBox(height: 16),
+                        _buildLabel('Login / Account Number'),
+                        const SizedBox(height: 8),
+                        _buildTextField(
+                          controller: _loginController,
+                          hint: 'e.g. 99354963',
                           icon: Icons.badge_outlined,
                           fieldHeight: fieldHeight,
                           keyboardType: TextInputType.number,
-                          validator: (value) =>
-                              _validateRequired(value, 'Account number'),
+                          validator: (value) => _validateRequired(
+                            value,
+                            'Login / account number',
+                          ),
                         ),
                         const SizedBox(height: 16),
                         _buildLabel('Password'),
@@ -147,8 +170,9 @@ class _AddMtAccountScreenState extends State<AddMtAccountScreen> {
                               color: Colors.white70,
                               size: fieldHeight * 0.35,
                             ),
-                            onPressed: () =>
-                                setState(() => _obscurePassword = !_obscurePassword),
+                            onPressed: () => setState(
+                              () => _obscurePassword = !_obscurePassword,
+                            ),
                           ),
                           validator: (value) =>
                               _validateRequired(value, 'Password'),
@@ -161,7 +185,8 @@ class _AddMtAccountScreenState extends State<AddMtAccountScreen> {
                           hint: 'e.g. demo-broker-live',
                           icon: Icons.cloud_outlined,
                           fieldHeight: fieldHeight,
-                          validator: (value) => _validateRequired(value, 'Server'),
+                          validator: (value) =>
+                              _validateRequired(value, 'Server'),
                         ),
                         const SizedBox(height: 16),
                         _buildLabel('Platform'),
@@ -169,7 +194,9 @@ class _AddMtAccountScreenState extends State<AddMtAccountScreen> {
                         _buildPlatformField(fieldHeight),
                         const SizedBox(height: 22),
                         _buildPrimaryButton(
-                          label: _isSubmitting ? 'Connecting...' : 'Connect Account',
+                          label: _isSubmitting
+                              ? 'Connecting...'
+                              : 'Connect Account',
                           height: fieldHeight,
                           onTap: _isSubmitting ? null : _submit,
                         ),
@@ -358,14 +385,8 @@ class _AddMtAccountScreenState extends State<AddMtAccountScreen> {
             fontWeight: FontWeight.w500,
           ),
           items: const [
-            DropdownMenuItem(
-              value: 'mt4',
-              child: Text('MetaTrader 4'),
-            ),
-            DropdownMenuItem(
-              value: 'mt5',
-              child: Text('MetaTrader 5'),
-            ),
+            DropdownMenuItem(value: 'mt4', child: Text('MetaTrader 4')),
+            DropdownMenuItem(value: 'mt5', child: Text('MetaTrader 5')),
           ],
           onChanged: (value) {
             if (value == null) return;
@@ -437,7 +458,8 @@ class _AddMtAccountScreenState extends State<AddMtAccountScreen> {
     setState(() => _isSubmitting = true);
     final request = MtConnectRequest(
       broker: _brokerController.text.trim(),
-      accountNumber: _accountNumberController.text.trim(),
+      accountName: _accountNameController.text.trim(),
+      login: _loginController.text.trim(),
       password: _passwordController.text,
       server: _serverController.text.trim(),
       platform: _platform,
@@ -446,13 +468,10 @@ class _AddMtAccountScreenState extends State<AddMtAccountScreen> {
     final result = await profileInterface.connectMtAccount(param: request);
     if (!mounted) return;
 
-    result.fold(
-      (failure) => _showSnackBar(failure.uiMessage),
-      (success) {
-        _showSnackBar(success.message);
-        Navigator.of(context).pop(true);
-      },
-    );
+    result.fold((failure) => _showSnackBar(failure.uiMessage), (success) {
+      _showSnackBar(success.message);
+      Navigator.of(context).pop(true);
+    });
 
     if (mounted) {
       setState(() => _isSubmitting = false);

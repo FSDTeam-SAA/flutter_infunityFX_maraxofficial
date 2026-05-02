@@ -26,6 +26,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   bool _isLoading = true;
   bool _isMtLoading = true;
   String? _mtError;
+  String? _summaryLoadingAccountId;
   List<MtAccount> _mtAccounts = [];
 
   final List<_SettingItem> _settings = const [
@@ -210,13 +211,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final String name = isLoading
         ? 'Loading profile...'
         : (profile?.name?.trim().isNotEmpty ?? false)
-            ? profile!.name!.trim()
-            : 'Your profile';
+        ? profile!.name!.trim()
+        : 'Your profile';
     final String subtitle = isLoading
         ? 'Please wait'
         : (profile?.email?.trim().isNotEmpty ?? false)
-            ? profile!.email!.trim()
-            : 'Welcome back';
+        ? profile!.email!.trim()
+        : 'Welcome back';
     final String avatarUrl = profile?.avatarUrl ?? '';
 
     return Container(
@@ -268,30 +269,31 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             height: 22,
                             child: CircularProgressIndicator(
                               strokeWidth: 2,
-                              valueColor:
-                                  AlwaysStoppedAnimation<Color>(Colors.white),
+                              valueColor: AlwaysStoppedAnimation<Color>(
+                                Colors.white,
+                              ),
                             ),
                           ),
                         )
                       : avatarUrl.isNotEmpty
-                          ? Image.network(
-                              avatarUrl,
-                              fit: BoxFit.cover,
-                              errorBuilder: (_, __, ___) => const Icon(
-                                Icons.person,
-                                color: Colors.white70,
-                                size: 26,
-                              ),
-                            )
-                          : Image.asset(
-                              Assets.appLogo,
-                              fit: BoxFit.cover,
-                              errorBuilder: (_, __, ___) => const Icon(
-                                Icons.person,
-                                color: Colors.white70,
-                                size: 26,
-                              ),
-                            ),
+                      ? Image.network(
+                          avatarUrl,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, __, ___) => const Icon(
+                            Icons.person,
+                            color: Colors.white70,
+                            size: 26,
+                          ),
+                        )
+                      : Image.asset(
+                          Assets.appLogo,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, __, ___) => const Icon(
+                            Icons.person,
+                            color: Colors.white70,
+                            size: 26,
+                          ),
+                        ),
                 ),
               ),
               const SizedBox(width: 12),
@@ -432,10 +434,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ],
           ],
           const SizedBox(height: 16),
-          _solidButton(
-            label: 'Add Another Account',
-            onTap: _openAddAccount,
-          ),
+          _solidButton(label: 'Add Another Account', onTap: _openAddAccount),
         ],
       ),
     );
@@ -497,10 +496,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Widget _connectionItem(MtAccount account) {
-    final Color statusColor =
-        account.connected ? const Color(0xFF76f89f) : const Color(0xFFFFC170);
-    final String statusLabel =
-        account.connected ? 'Connected' : (account.status.isEmpty ? 'Pending' : account.status);
+    final Color statusColor = account.connected
+        ? const Color(0xFF76f89f)
+        : const Color(0xFFFFC170);
+    final String statusLabel = account.connected
+        ? 'Connected'
+        : (account.status.isEmpty ? 'Pending' : account.status);
+    final bool isSummaryLoading = _summaryLoadingAccountId == account.id;
 
     return Container(
       width: double.infinity,
@@ -513,37 +515,93 @@ class _ProfileScreenState extends State<ProfileScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            account.displayPlatform,
-            style: GoogleFonts.poppins(
-              color: Colors.white,
-              fontSize: 15,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            'Broker: ${account.displayBroker}',
-            style: GoogleFonts.poppins(
-              color: Colors.white.withOpacity(0.72),
-              fontSize: 12,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            'Account: ${account.displayAccountNumber}',
-            style: GoogleFonts.poppins(
-              color: Colors.white.withOpacity(0.72),
-              fontSize: 12,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            'Server: ${account.displayServer}',
-            style: GoogleFonts.poppins(
-              color: Colors.white.withOpacity(0.72),
-              fontSize: 12,
-            ),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      account.displayPlatform,
+                      style: GoogleFonts.poppins(
+                        color: Colors.white,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      'Name: ${account.displayAccountName}',
+                      style: GoogleFonts.poppins(
+                        color: Colors.white.withOpacity(0.72),
+                        fontSize: 12,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Broker: ${account.displayBroker}',
+                      style: GoogleFonts.poppins(
+                        color: Colors.white.withOpacity(0.72),
+                        fontSize: 12,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Login: ${account.displayAccountNumber}',
+                      style: GoogleFonts.poppins(
+                        color: Colors.white.withOpacity(0.72),
+                        fontSize: 12,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Server: ${account.displayServer}',
+                      style: GoogleFonts.poppins(
+                        color: Colors.white.withOpacity(0.72),
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 12),
+              GestureDetector(
+                onTap: isSummaryLoading
+                    ? null
+                    : () => _openAccountSummary(account),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 10,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(0.08),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: Colors.white.withOpacity(0.08)),
+                  ),
+                  child: isSummaryLoading
+                      ? const SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            valueColor: AlwaysStoppedAnimation<Color>(
+                              Colors.white,
+                            ),
+                          ),
+                        )
+                      : Text(
+                          'Summary',
+                          style: GoogleFonts.poppins(
+                            color: Colors.white,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 8),
           Row(
@@ -749,7 +807,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Future<T?> _pushScreen<T>(Widget screen) {
-    return Navigator.of(context).push(MaterialPageRoute(builder: (_) => screen));
+    return Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (_) => screen));
   }
 
   Future<void> _openAddAccount() async {
@@ -757,6 +817,193 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (result == true) {
       _fetchMtAccounts();
     }
+  }
+
+  Future<void> _openAccountSummary(MtAccount account) async {
+    if (account.id.isEmpty) {
+      _showSnackBar('Account id is missing for this connection.');
+      return;
+    }
+
+    final profileInterface = _resolveProfileInterface();
+    if (profileInterface == null) {
+      _showSnackBar('Connection service unavailable.');
+      return;
+    }
+
+    setState(() => _summaryLoadingAccountId = account.id);
+    final result = await profileInterface.fetchMtAccountSummary(
+      accountId: account.id,
+    );
+    if (!mounted) return;
+
+    result.fold((failure) => _showSnackBar(failure.uiMessage), (success) {
+      final summary = success.data;
+      if (summary == null) {
+        _showSnackBar('No summary data returned.');
+        return;
+      }
+      showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        backgroundColor: Colors.transparent,
+        builder: (_) => _summarySheet(summary),
+      );
+    });
+
+    if (mounted) {
+      setState(() => _summaryLoadingAccountId = null);
+    }
+  }
+
+  Widget _summarySheet(MtAccountSummary summary) {
+    return SafeArea(
+      top: false,
+      child: Container(
+        margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        padding: const EdgeInsets.fromLTRB(18, 18, 18, 24),
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            colors: [Color(0xFF0b2f5d), Color(0xFF08213e)],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(color: const Color(0xFF1c71c7).withOpacity(0.55)),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    '${summary.account.displayPlatform} Summary',
+                    style: GoogleFonts.poppins(
+                      color: Colors.white,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                IconButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  icon: const Icon(Icons.close, color: Colors.white),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Text(
+              summary.account.displayAccountName,
+              style: GoogleFonts.poppins(
+                color: Colors.white.withOpacity(0.78),
+                fontSize: 13,
+              ),
+            ),
+            const SizedBox(height: 16),
+            Wrap(
+              spacing: 10,
+              runSpacing: 10,
+              children: [
+                _summaryTile('Broker', summary.account.displayBroker),
+                _summaryTile('Login', summary.account.displayAccountNumber),
+                _summaryTile('Server', summary.account.displayServer),
+                _summaryTile(
+                  'Balance',
+                  '${summary.balance.toStringAsFixed(2)} ${summary.displayCurrency}',
+                ),
+                _summaryTile(
+                  'Equity',
+                  '${summary.equity.toStringAsFixed(2)} ${summary.displayCurrency}',
+                ),
+                _summaryTile('Leverage', _formatLeverage(summary.leverage)),
+                _summaryTile(
+                  'Open Positions',
+                  summary.positionsCount.toString(),
+                ),
+                _summaryTile('Pending Orders', summary.ordersCount.toString()),
+                _summaryTile(
+                  'Last Sync',
+                  _formatSummaryDate(summary.lastSyncAt),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _summaryTile(String label, String value) {
+    return Container(
+      width: 150,
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 14),
+      decoration: BoxDecoration(
+        color: const Color(0xFF062446),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: Colors.white.withOpacity(0.05)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: GoogleFonts.poppins(
+              color: Colors.white.withOpacity(0.62),
+              fontSize: 11,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            value,
+            style: GoogleFonts.poppins(
+              color: Colors.white,
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _formatLeverage(double leverage) {
+    if (leverage == 0) return '0';
+    if (leverage == leverage.roundToDouble()) {
+      return leverage.toInt().toString();
+    }
+    return leverage.toStringAsFixed(2);
+  }
+
+  String _formatSummaryDate(DateTime? value) {
+    if (value == null) return 'Not synced yet';
+    final local = value.toLocal();
+    final month = _monthName(local.month);
+    final day = local.day.toString().padLeft(2, '0');
+    final hour = local.hour.toString().padLeft(2, '0');
+    final minute = local.minute.toString().padLeft(2, '0');
+    return '$month $day, ${local.year} $hour:$minute';
+  }
+
+  String _monthName(int month) {
+    const months = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+    ];
+    if (month < 1 || month > 12) return '';
+    return months[month - 1];
   }
 }
 

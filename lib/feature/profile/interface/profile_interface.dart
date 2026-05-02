@@ -13,4 +13,7 @@ abstract base class ProfileInterface extends BaseRepository {
   Future<Either<DataCRUDFailure, Success<String>>> connectMtAccount({
     required MtConnectRequest param,
   });
+
+  Future<Either<DataCRUDFailure, Success<MtAccountSummary>>>
+  fetchMtAccountSummary({required String accountId});
 }

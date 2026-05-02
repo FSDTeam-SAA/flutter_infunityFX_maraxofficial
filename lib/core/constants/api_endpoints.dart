@@ -92,6 +92,9 @@ base class ApiEndpoints {
   /// ### get
   static const String mtList = _Mt.list;
 
+  /// ### get
+  static String mtSummary(String accountId) => _Mt.summary(accountId);
+
   // ---------------------- LICENSE -----------------------------
   /// ### post
   static const String createLicense = _License.create;
@@ -161,7 +164,7 @@ class _RemoteServer {
 
 class _LocalHostWifi {
   static const String socketUrl = 'http://localhost:5000';
-  static const String baseUrl = 'http://localhost:5000/api/v1';
+  static const String baseUrl = 'http://10.10.5.94:5000/api/v1';
 }
 
 class _Auth {
@@ -237,6 +240,7 @@ class _Mt {
   static const String _mtRoute = '${ApiEndpoints.baseUrl}/mt';
   static const String connect = '$_mtRoute/connect';
   static const String list = '$_mtRoute/list';
+  static String summary(String accountId) => '$_mtRoute/summary/$accountId';
 }
 
 // ---------------------- LICENSE -----------------------------

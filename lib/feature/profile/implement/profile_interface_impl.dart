@@ -36,7 +36,7 @@ final class ProfileInterfaceImpl extends ProfileInterface {
 
   @override
   Future<Either<DataCRUDFailure, Success<List<MtAccount>>>>
-      fetchMtAccounts() async {
+  fetchMtAccounts() async {
     return asyncTryCatch(
       tryFunc: () async {
         final response = await appPigeon.get(ApiEndpoints.mtList);
@@ -51,9 +51,7 @@ final class ProfileInterfaceImpl extends ProfileInterface {
             if (item is Map<String, dynamic>) {
               accounts.add(MtAccount.fromJson(item));
             } else if (item is Map) {
-              accounts.add(
-                MtAccount.fromJson(Map<String, dynamic>.from(item)),
-              );
+              accounts.add(MtAccount.fromJson(Map<String, dynamic>.from(item)));
             }
           }
         }
@@ -93,6 +91,25 @@ final class ProfileInterfaceImpl extends ProfileInterface {
         return Success<String>(
           message: responseBody['message']?.toString() ?? 'Account connected',
           data: responseBody['message']?.toString() ?? 'Account connected',
+        );
+      },
+    );
+  }
+
+  @override
+  Future<Either<DataCRUDFailure, Success<MtAccountSummary>>>
+  fetchMtAccountSummary({required String accountId}) async {
+    return asyncTryCatch(
+      tryFunc: () async {
+        final response = await appPigeon.get(ApiEndpoints.mtSummary(accountId));
+        final responseBody = response.data is Map
+            ? Map<String, dynamic>.from(response.data)
+            : <String, dynamic>{};
+
+        return Success<MtAccountSummary>(
+          message:
+              responseBody['message']?.toString() ?? 'Account summary fetched',
+          data: MtAccountSummary.fromJson(responseBody),
         );
       },
     );
