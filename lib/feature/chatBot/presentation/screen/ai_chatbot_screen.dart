@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -8,6 +9,7 @@ import 'package:ifinityfx_maraxofficiel/core/services/app_pigeon/app_pigeon.dart
 import 'package:ifinityfx_maraxofficiel/feature/chatBot/implement/ai_chat_interface_impl.dart';
 import 'package:ifinityfx_maraxofficiel/feature/chatBot/interface/ai_chat_interface.dart';
 import 'package:ifinityfx_maraxofficiel/feature/chatBot/model/ai_chat_model.dart';
+import 'package:image_picker/image_picker.dart';
 
 class AiChatbotScreen extends StatefulWidget {
   const AiChatbotScreen({super.key});
@@ -20,6 +22,7 @@ class _AiChatbotScreenState extends State<AiChatbotScreen> {
   final TextEditingController _messageController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
   final FocusNode _messageFocusNode = FocusNode();
+  final ImagePicker _imagePicker = ImagePicker();
 
   AiChatInterface? _chatInterface;
   List<AiChat> _history = [];
@@ -29,16 +32,17 @@ class _AiChatbotScreenState extends State<AiChatbotScreen> {
   bool _isSending = false;
   bool _isHistoryLoading = false;
   String? _currentChatId;
-  String? _activeTitle;
   String? _loadError;
   String? _sendError;
   String? _lastFailedMessage;
+  String? _lastFailedImagePath;
+  XFile? _pickedImage;
 
   static const List<String> _quickSuggestions = [
-    'Analyze EURUSD trend on H1',
-    'Explain NFP risk',
-    'Gold support and resistance',
-    'Risk plan for a small account',
+    'Gold analysis today',
+    'What is NFP?',
+    'What leverage with €500?',
+    'Best timeframe for scalping',
   ];
 
   @override
@@ -58,6 +62,8 @@ class _AiChatbotScreenState extends State<AiChatbotScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final horizontalPadding = _screenHorizontalPadding(context);
+
     return Scaffold(
       resizeToAvoidBottomInset: true,
       body: GestureDetector(
@@ -66,7 +72,7 @@ class _AiChatbotScreenState extends State<AiChatbotScreen> {
         child: Container(
           decoration: const BoxDecoration(
             gradient: LinearGradient(
-              colors: [Color(0xFF06111F), Color(0xFF092C42)],
+              colors: [Color(0xFF0c2c56), Color(0xFF081735)],
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
             ),
@@ -75,7 +81,12 @@ class _AiChatbotScreenState extends State<AiChatbotScreen> {
             child: Column(
               children: [
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+                  padding: EdgeInsets.fromLTRB(
+                    horizontalPadding,
+                    16,
+                    horizontalPadding,
+                    8,
+                  ),
                   child: _buildHeader(),
                 ),
                 Expanded(child: _buildConversation()),
@@ -127,7 +138,6 @@ class _AiChatbotScreenState extends State<AiChatbotScreen> {
           _history = [];
           _messages = [];
           _currentChatId = null;
-          _activeTitle = null;
           _isInitialLoading = false;
           _loadError = failure.uiMessage;
         });
@@ -144,7 +154,6 @@ class _AiChatbotScreenState extends State<AiChatbotScreen> {
           setState(() {
             _messages = [];
             _currentChatId = null;
-            _activeTitle = null;
             _isInitialLoading = false;
           });
           return;
@@ -198,7 +207,6 @@ class _AiChatbotScreenState extends State<AiChatbotScreen> {
 
         setState(() {
           _currentChatId = chat.id.isNotEmpty ? chat.id : chatId;
-          _activeTitle = chat.title;
           _messages = chat.visibleMessages;
           _isInitialLoading = false;
           _loadError = null;
@@ -227,15 +235,35 @@ class _AiChatbotScreenState extends State<AiChatbotScreen> {
     );
   }
 
-  Future<void> _handleSend(String value, {bool addUserBubble = true}) async {
-    final message = value.trim();
-    if (message.isEmpty || _isSending || _isInitialLoading) return;
+  Future<void> _handleSend(
+    String value, {
+    bool addUserBubble = true,
+    String? imagePathOverride,
+  }) async {
+    final typedMessage = value.trim();
+    final imagePath = imagePathOverride ?? _pickedImage?.path;
+    final hasImage = imagePath != null && imagePath.trim().isNotEmpty;
+    if ((typedMessage.isEmpty && !hasImage) ||
+        _isSending ||
+        _isInitialLoading) {
+      return;
+    }
+
+    final message = typedMessage.isEmpty
+        ? 'Please analyze this image.'
+        : typedMessage;
+    final displayMessage = hasImage
+        ? typedMessage.isEmpty
+              ? '[Image attached]'
+              : '$typedMessage\n[Image attached]'
+        : typedMessage;
 
     final chatInterface = _chatInterface;
     if (chatInterface == null) {
       setState(() {
         _sendError = 'AI chat service is unavailable. Please restart the app.';
         _lastFailedMessage = message;
+        _lastFailedImagePath = imagePath;
       });
       return;
     }
@@ -243,19 +271,22 @@ class _AiChatbotScreenState extends State<AiChatbotScreen> {
     _messageController.clear();
     _messageFocusNode.unfocus();
     setState(() {
+      _pickedImage = null;
       if (addUserBubble) {
-        _messages = [..._messages, AiChatMessage.localUser(message)];
+        _messages = [..._messages, AiChatMessage.localUser(displayMessage)];
       }
       _isSending = true;
       _sendError = null;
       _loadError = null;
       _lastFailedMessage = null;
+      _lastFailedImagePath = null;
     });
     _scrollToBottom();
 
     final result = await chatInterface.sendAiMessage(
       message: message,
       chatId: _currentChatId,
+      imagePath: imagePath,
     );
     if (!mounted) return;
 
@@ -266,6 +297,7 @@ class _AiChatbotScreenState extends State<AiChatbotScreen> {
           _isSending = false;
           _sendError = failure.uiMessage;
           _lastFailedMessage = message;
+          _lastFailedImagePath = imagePath;
         });
         _scrollToBottom();
       },
@@ -286,6 +318,7 @@ class _AiChatbotScreenState extends State<AiChatbotScreen> {
           } else {
             _sendError = 'The assistant returned an empty response.';
             _lastFailedMessage = message;
+            _lastFailedImagePath = imagePath;
           }
         });
         _scrollToBottom();
@@ -304,8 +337,16 @@ class _AiChatbotScreenState extends State<AiChatbotScreen> {
 
   void _retryLastMessage() {
     final message = _lastFailedMessage;
-    if (message == null || message.trim().isEmpty) return;
-    _handleSend(message, addUserBubble: false);
+    final imagePath = _lastFailedImagePath;
+    if ((message == null || message.trim().isEmpty) &&
+        (imagePath == null || imagePath.trim().isEmpty)) {
+      return;
+    }
+    _handleSend(
+      message ?? '',
+      addUserBubble: false,
+      imagePathOverride: imagePath,
+    );
   }
 
   void _startNewChat() {
@@ -313,12 +354,85 @@ class _AiChatbotScreenState extends State<AiChatbotScreen> {
     _messageFocusNode.unfocus();
     setState(() {
       _currentChatId = null;
-      _activeTitle = null;
       _messages = [];
       _loadError = null;
       _sendError = null;
       _lastFailedMessage = null;
+      _lastFailedImagePath = null;
+      _pickedImage = null;
     });
+  }
+
+  Future<void> _pickImage(ImageSource source) async {
+    if (_isSending || _isInitialLoading) return;
+    final image = await _imagePicker.pickImage(
+      source: source,
+      imageQuality: 70,
+      maxWidth: 1600,
+    );
+    if (image == null || !mounted) return;
+    setState(() => _pickedImage = image);
+  }
+
+  Future<void> _openImagePicker() async {
+    if (_isSending || _isInitialLoading) return;
+    _messageFocusNode.unfocus();
+    await showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: const Color(0xFF071624),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+      ),
+      builder: (context) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 18),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 42,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.22),
+                    borderRadius: BorderRadius.circular(99),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                ListTile(
+                  leading: const Icon(
+                    Icons.camera_alt_outlined,
+                    color: Color(0xFF7fb3ff),
+                  ),
+                  title: Text(
+                    'Take Photo',
+                    style: GoogleFonts.poppins(color: Colors.white),
+                  ),
+                  onTap: () {
+                    Navigator.of(context).pop();
+                    _pickImage(ImageSource.camera);
+                  },
+                ),
+                ListTile(
+                  leading: const Icon(
+                    Icons.image_outlined,
+                    color: Color(0xFF7fb3ff),
+                  ),
+                  title: Text(
+                    'Choose from Gallery',
+                    style: GoogleFonts.poppins(color: Colors.white),
+                  ),
+                  onTap: () {
+                    Navigator.of(context).pop();
+                    _pickImage(ImageSource.gallery);
+                  },
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
   }
 
   Future<void> _openHistory() async {
@@ -342,268 +456,198 @@ class _AiChatbotScreenState extends State<AiChatbotScreen> {
   }
 
   Widget _buildHeader() {
-    final title = (_activeTitle?.trim().isNotEmpty ?? false)
-        ? _activeTitle!.trim()
-        : 'AI Assistant';
-    final subtitle = _currentChatId == null
-        ? 'New conversation'
-        : '${_messages.length} messages';
-
     return Row(
       children: [
-        Container(
-          width: 44,
-          height: 44,
-          decoration: BoxDecoration(
-            color: const Color(0xFF31D6C8).withValues(alpha: 0.12),
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: const Color(0xFF31D6C8)),
-          ),
-          child: const Icon(Icons.smart_toy_outlined, color: Color(0xFF31D6C8)),
-        ),
+        const _BotMark(size: 44),
         const SizedBox(width: 12),
         Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: GoogleFonts.poppins(
-                  color: Colors.white,
-                  fontSize: 17,
-                  fontWeight: FontWeight.w700,
+          child: Text(
+            'IfinityFX',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: GoogleFonts.poppins(
+              color: Colors.white,
+              fontSize: 18,
+              fontWeight: FontWeight.w700,
+              shadows: [
+                Shadow(
+                  color: const Color(0xFF7EF7F3).withValues(alpha: 0.62),
+                  blurRadius: 12,
                 ),
-              ),
-              const SizedBox(height: 2),
-              Row(
-                children: [
-                  Container(
-                    width: 7,
-                    height: 7,
-                    decoration: const BoxDecoration(
-                      color: Color(0xFF31D6C8),
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                  const SizedBox(width: 7),
-                  Flexible(
-                    child: Text(
-                      subtitle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.poppins(
-                        color: Colors.white.withValues(alpha: 0.68),
-                        fontSize: 12,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
+              ],
+            ),
           ),
         ),
-        const SizedBox(width: 8),
-        _HeaderIconButton(
-          tooltip: 'Chat history',
-          icon: Icons.history_rounded,
-          onTap: _openHistory,
-        ),
-        const SizedBox(width: 8),
-        _HeaderIconButton(
-          tooltip: 'New chat',
-          icon: Icons.add_comment_outlined,
-          onTap: _startNewChat,
-        ),
+        _ProBadge(onTap: _openHistory, onLongPress: _startNewChat),
       ],
     );
   }
 
   Widget _buildConversation() {
-    if (_isInitialLoading && _messages.isEmpty) {
-      return const _CenteredLoader();
-    }
+    final horizontalPadding = _screenHorizontalPadding(context);
 
-    if (_loadError != null && _messages.isEmpty) {
-      return _StatePanel(
-        icon: Icons.warning_amber_rounded,
-        title: 'Could not load AI chat',
-        message: _loadError!,
-        actionLabel: 'Retry',
-        onAction: _loadInitialChat,
+    if (_isInitialLoading && _messages.isEmpty) {
+      return ListView(
+        padding: EdgeInsets.fromLTRB(
+          horizontalPadding,
+          12,
+          horizontalPadding,
+          14,
+        ),
+        children: const [
+          _WelcomeCard(),
+          SizedBox(height: 18),
+          _CenteredLoader(),
+        ],
       );
     }
 
-    if (_messages.isEmpty) {
-      return _buildEmptyState();
+    if (_loadError != null && _messages.isEmpty) {
+      return ListView(
+        padding: EdgeInsets.fromLTRB(
+          horizontalPadding,
+          12,
+          horizontalPadding,
+          14,
+        ),
+        children: [
+          const _WelcomeCard(),
+          const SizedBox(height: 18),
+          _StatePanel(
+            icon: Icons.warning_amber_rounded,
+            title: 'Could not load AI chat',
+            message: _loadError!,
+            actionLabel: 'Retry',
+            onAction: _loadInitialChat,
+          ),
+        ],
+      );
     }
 
-    final itemCount =
-        _messages.length + (_isSending ? 1 : 0) + (_sendError != null ? 1 : 0);
+    final children = <Widget>[
+      const _WelcomeCard(),
+      const SizedBox(height: 18),
+      _AssistantIdentity(onTap: _openHistory, onLongPress: _startNewChat),
+      const SizedBox(height: 14),
+      _SuggestionPanel(
+        suggestions: _quickSuggestions,
+        enabled: !_isSending && !_isInitialLoading,
+        onSuggestionTap: _handleSend,
+      ),
+      if (_messages.isEmpty) const SizedBox(height: 22),
+      for (final message in _messages) ...[
+        const SizedBox(height: 18),
+        _ChatBubble(message: message),
+      ],
+      if (_isSending) ...[const SizedBox(height: 18), const _TypingBubble()],
+      if (_sendError != null) ...[
+        const SizedBox(height: 24),
+        _InlineError(
+          message: _sendError ?? 'Something went wrong.',
+          onRetry: _retryLastMessage,
+        ),
+      ],
+    ];
 
-    return ListView.builder(
+    return ListView(
       controller: _scrollController,
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
-      itemCount: itemCount,
-      itemBuilder: (context, index) {
-        if (index < _messages.length) {
-          return Padding(
-            padding: EdgeInsets.only(top: index == 0 ? 2 : 14),
-            child: _ChatBubble(message: _messages[index]),
-          );
-        }
-
-        final typingIndex = _messages.length;
-        if (_isSending && index == typingIndex) {
-          return const Padding(
-            padding: EdgeInsets.only(top: 14),
-            child: _TypingBubble(),
-          );
-        }
-
-        return Padding(
-          padding: const EdgeInsets.only(top: 14),
-          child: _InlineError(
-            message: _sendError ?? 'Something went wrong.',
-            onRetry: _retryLastMessage,
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _buildEmptyState() {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        return SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 14, 20, 24),
-          child: ConstrainedBox(
-            constraints: BoxConstraints(minHeight: constraints.maxHeight),
-            child: Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    width: 76,
-                    height: 76,
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.06),
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: const Color(0xFF31D6C8).withValues(alpha: 0.5),
-                      ),
-                    ),
-                    child: const Icon(
-                      Icons.auto_awesome,
-                      color: Color(0xFF31D6C8),
-                      size: 32,
-                    ),
-                  ),
-                  const SizedBox(height: 18),
-                  Text(
-                    'No messages yet',
-                    textAlign: TextAlign.center,
-                    style: GoogleFonts.poppins(
-                      color: Colors.white,
-                      fontSize: 22,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Start with a market, pair, or risk question.',
-                    textAlign: TextAlign.center,
-                    style: GoogleFonts.poppins(
-                      color: Colors.white.withValues(alpha: 0.72),
-                      fontSize: 14,
-                      height: 1.45,
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-                  Wrap(
-                    spacing: 10,
-                    runSpacing: 10,
-                    alignment: WrapAlignment.center,
-                    children: _quickSuggestions
-                        .map(
-                          (suggestion) => _SuggestionChip(
-                            text: suggestion,
-                            enabled: !_isSending && !_isInitialLoading,
-                            onTap: () => _handleSend(suggestion),
-                          ),
-                        )
-                        .toList(),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        );
-      },
+      padding: EdgeInsets.fromLTRB(
+        horizontalPadding,
+        12,
+        horizontalPadding,
+        14,
+      ),
+      children: children,
     );
   }
 
   Widget _buildComposer() {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(14, 8, 14, 14),
-      decoration: BoxDecoration(
-        color: const Color(0xFF06111F).withValues(alpha: 0.9),
-        border: Border(
-          top: BorderSide(color: Colors.white.withValues(alpha: 0.08)),
-        ),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
+    final horizontalPadding = _screenHorizontalPadding(context);
+
+    return Padding(
+      padding: EdgeInsets.fromLTRB(horizontalPadding, 8, horizontalPadding, 12),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Expanded(
-            child: Container(
-              constraints: const BoxConstraints(minHeight: 52, maxHeight: 132),
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.08),
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
-              ),
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
-              child: TextField(
-                controller: _messageController,
-                focusNode: _messageFocusNode,
-                enabled: !_isSending && !_isInitialLoading,
-                minLines: 1,
-                maxLines: 4,
-                textInputAction: TextInputAction.send,
-                style: GoogleFonts.poppins(color: Colors.white, fontSize: 15),
-                cursorColor: const Color(0xFF31D6C8),
-                decoration: InputDecoration(
-                  hintText: _isSending
-                      ? 'Waiting for AI response...'
-                      : 'Ask about trading, risk, or markets',
-                  hintStyle: GoogleFonts.poppins(
-                    color: Colors.white.withValues(alpha: 0.55),
-                    fontSize: 14,
-                  ),
-                  border: InputBorder.none,
-                ),
-                onSubmitted: _handleSend,
-              ),
+          if (_pickedImage != null) ...[
+            _ImageAttachmentPreview(
+              image: _pickedImage!,
+              onRemove: () => setState(() => _pickedImage = null),
             ),
-          ),
-          const SizedBox(width: 10),
-          ValueListenableBuilder<TextEditingValue>(
-            valueListenable: _messageController,
-            builder: (context, value, _) {
-              final canSend =
-                  value.text.trim().isNotEmpty &&
-                  !_isSending &&
-                  !_isInitialLoading;
-              return _SendButton(
-                enabled: canSend,
-                isSending: _isSending,
-                onTap: () => _handleSend(_messageController.text),
-              );
-            },
+            const SizedBox(height: 8),
+          ],
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              _ComposerIconButton(
+                icon: Icons.camera_alt_outlined,
+                tooltip: 'Upload image',
+                enabled: !_isSending && !_isInitialLoading,
+                onTap: _openImagePicker,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Container(
+                  height: 50,
+                  decoration: _chatPanelDecoration(radius: 12),
+                  padding: const EdgeInsets.symmetric(horizontal: 18),
+                  alignment: Alignment.center,
+                  child: TextField(
+                    controller: _messageController,
+                    focusNode: _messageFocusNode,
+                    enabled: !_isSending && !_isInitialLoading,
+                    minLines: 1,
+                    maxLines: 1,
+                    textInputAction: TextInputAction.send,
+                    style: GoogleFonts.poppins(
+                      color: Colors.white,
+                      fontSize: 13,
+                    ),
+                    cursorColor: const Color(0xFF11B7FF),
+                    decoration: InputDecoration(
+                      hintText: _isSending
+                          ? 'Waiting for AI response...'
+                          : _pickedImage == null
+                          ? 'Ask me anything about trading...'
+                          : 'Add a message for this image...',
+                      hintStyle: GoogleFonts.poppins(
+                        color: Colors.white.withValues(alpha: 0.58),
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                      ),
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                      disabledBorder: InputBorder.none,
+                      errorBorder: InputBorder.none,
+                      focusedErrorBorder: InputBorder.none,
+                      isCollapsed: true,
+                      contentPadding: EdgeInsets.zero,
+                      filled: false,
+                    ),
+                    onSubmitted: _handleSend,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              ValueListenableBuilder<TextEditingValue>(
+                valueListenable: _messageController,
+                builder: (context, value, _) {
+                  final canSend =
+                      (value.text.trim().isNotEmpty || _pickedImage != null) &&
+                      !_isSending &&
+                      !_isInitialLoading;
+                  return _ComposerIconButton(
+                    icon: Icons.send_rounded,
+                    tooltip: 'Send',
+                    enabled: canSend,
+                    isBusy: _isSending,
+                    onTap: () => _handleSend(_messageController.text),
+                  );
+                },
+              ),
+            ],
           ),
         ],
       ),
@@ -614,11 +658,149 @@ class _AiChatbotScreenState extends State<AiChatbotScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!_scrollController.hasClients) return;
       _scrollController.animateTo(
-        _scrollController.position.maxScrollExtent + 80,
-        duration: const Duration(milliseconds: 280),
+        _scrollController.position.maxScrollExtent + 120,
+        duration: const Duration(milliseconds: 320),
         curve: Curves.easeOutCubic,
       );
     });
+  }
+}
+
+BoxDecoration _chatPanelDecoration({double radius = 10}) {
+  return BoxDecoration(
+    gradient: LinearGradient(
+      colors: [
+        const Color(0xFF10345d).withValues(alpha: 0.96),
+        const Color(0xFF0c1f40).withValues(alpha: 0.98),
+      ],
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+    ),
+    borderRadius: BorderRadius.circular(radius),
+    border: Border.all(color: const Color(0xFF4a7ec5), width: 1),
+    boxShadow: [
+      BoxShadow(
+        color: Colors.black.withValues(alpha: 0.18),
+        blurRadius: 14,
+        offset: const Offset(0, 8),
+      ),
+    ],
+  );
+}
+
+class _WelcomeCard extends StatelessWidget {
+  const _WelcomeCard();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+      decoration: _chatPanelDecoration(radius: 14),
+      child: Text(
+        '👋 Hello! I am your AI trading assistant.\nHow can I help you today?',
+        style: GoogleFonts.poppins(
+          color: Colors.white,
+          fontSize: 15.5,
+          height: 1.35,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+    );
+  }
+}
+
+class _AssistantIdentity extends StatelessWidget {
+  final VoidCallback? onTap;
+  final VoidCallback? onLongPress;
+
+  const _AssistantIdentity({this.onTap, this.onLongPress});
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      onLongPress: onLongPress,
+      child: Row(
+        children: [
+          const _BotMark(size: 44),
+          const SizedBox(width: 10),
+          Text(
+            'InfinityFX',
+            style: GoogleFonts.poppins(
+              color: Colors.white,
+              fontSize: 18,
+              fontWeight: FontWeight.w700,
+              shadows: [
+                Shadow(
+                  color: const Color(0xFF8DFEF5).withValues(alpha: 0.72),
+                  blurRadius: 12,
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SuggestionPanel extends StatelessWidget {
+  final List<String> suggestions;
+  final bool enabled;
+  final ValueChanged<String> onSuggestionTap;
+
+  const _SuggestionPanel({
+    required this.suggestions,
+    required this.enabled,
+    required this.onSuggestionTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 18),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [
+            const Color(0xFF10345d).withValues(alpha: 0.96),
+            const Color(0xFF0c1f40).withValues(alpha: 0.98),
+          ],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: const Color(0xFF4a7ec5), width: 1),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Quick suggestions:',
+            style: GoogleFonts.poppins(
+              color: Colors.white,
+              fontSize: 18,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 14),
+          Wrap(
+            spacing: 12,
+            runSpacing: 12,
+            children: [
+              for (final suggestion in suggestions)
+                _SuggestionChip(
+                  text: suggestion,
+                  enabled: enabled,
+                  onTap: () => onSuggestionTap(suggestion),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
   }
 }
 
@@ -631,69 +813,72 @@ class _ChatBubble extends StatelessWidget {
   Widget build(BuildContext context) {
     final isUser = message.isUser;
     final size = MediaQuery.sizeOf(context);
-    final maxBubbleWidth = math.min(size.width * 0.78, 560.0);
-    final createdAt = message.createdAt?.toLocal();
-    final timeLabel = createdAt == null
-        ? ''
-        : TimeOfDay.fromDateTime(createdAt).format(context);
 
-    return Row(
-      mainAxisAlignment: isUser
-          ? MainAxisAlignment.end
-          : MainAxisAlignment.start,
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        if (!isUser) ...[const _AssistantAvatar(), const SizedBox(width: 8)],
-        Flexible(
-          child: ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: maxBubbleWidth),
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: isUser
-                    ? const LinearGradient(
-                        colors: [Color(0xFF316BE6), Color(0xFF6D55D9)],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      )
-                    : null,
-                color: isUser ? null : Colors.white.withValues(alpha: 0.08),
-                borderRadius: BorderRadius.only(
-                  topLeft: const Radius.circular(18),
-                  topRight: const Radius.circular(18),
-                  bottomLeft: Radius.circular(isUser ? 18 : 6),
-                  bottomRight: Radius.circular(isUser ? 6 : 18),
-                ),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+    if (isUser) {
+      final maxBubbleWidth = math.min(size.width * 0.68, 340.0);
+      return Align(
+        alignment: Alignment.centerRight,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: maxBubbleWidth),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  const Color(0xFF1c73c9).withValues(alpha: 0.95),
+                  const Color(0xFF0f3d76).withValues(alpha: 0.95),
+                ],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
               ),
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    SelectableText(
-                      message.content,
-                      style: GoogleFonts.poppins(
-                        color: Colors.white,
-                        fontSize: 15,
-                        height: 1.45,
-                        fontWeight: isUser ? FontWeight.w600 : FontWeight.w500,
-                      ),
-                    ),
-                    if (timeLabel.isNotEmpty) ...[
-                      const SizedBox(height: 7),
-                      Text(
-                        timeLabel,
-                        style: GoogleFonts.poppins(
-                          color: Colors.white.withValues(alpha: 0.54),
-                          fontSize: 11,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.16)),
+            ),
+            child: Text(
+              message.content,
+              style: GoogleFonts.poppins(
+                color: Colors.white,
+                fontSize: 14.5,
+                height: 1.35,
+                fontWeight: FontWeight.w600,
               ),
             ),
+          ),
+        ),
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const _AssistantIdentity(),
+        const SizedBox(height: 14),
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+          decoration: _chatPanelDecoration(radius: 14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Quick suggestions:',
+                style: GoogleFonts.poppins(
+                  color: Colors.white,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 10),
+              SelectableText(
+                message.content,
+                style: GoogleFonts.poppins(
+                  color: Colors.white,
+                  fontSize: 14,
+                  height: 1.45,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ],
           ),
         ),
       ],
@@ -706,9 +891,13 @@ class _TypingBubble extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [_AssistantAvatar(), SizedBox(width: 8), _TypingIndicator()],
+    return const Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _AssistantIdentity(),
+        SizedBox(height: 14),
+        _TypingIndicator(),
+      ],
     );
   }
 }
@@ -777,53 +966,76 @@ class _TypingIndicatorState extends State<_TypingIndicator>
   }
 }
 
-class _AssistantAvatar extends StatelessWidget {
-  const _AssistantAvatar();
+class _BotMark extends StatelessWidget {
+  final double size;
+
+  const _BotMark({required this.size});
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: 30,
-      height: 30,
-      decoration: BoxDecoration(
-        color: const Color(0xFF31D6C8).withValues(alpha: 0.12),
-        shape: BoxShape.circle,
-        border: Border.all(
-          color: const Color(0xFF31D6C8).withValues(alpha: 0.75),
-        ),
+    return SizedBox(
+      width: size,
+      height: size,
+      child: Icon(
+        Icons.smart_toy_outlined,
+        color: const Color(0xFF00B7FF),
+        size: size * 0.9,
+        shadows: [
+          Shadow(
+            color: const Color(0xFF00D7FF).withValues(alpha: 0.35),
+            blurRadius: 10,
+          ),
+        ],
       ),
-      child: const Icon(Icons.auto_awesome, size: 16, color: Color(0xFF31D6C8)),
     );
   }
 }
 
-class _HeaderIconButton extends StatelessWidget {
-  final String tooltip;
-  final IconData icon;
+class _ProBadge extends StatelessWidget {
   final VoidCallback onTap;
+  final VoidCallback onLongPress;
 
-  const _HeaderIconButton({
-    required this.tooltip,
-    required this.icon,
-    required this.onTap,
-  });
+  const _ProBadge({required this.onTap, required this.onLongPress});
 
   @override
   Widget build(BuildContext context) {
     return Tooltip(
-      message: tooltip,
+      message: 'Chat history',
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
+        onLongPress: onLongPress,
+        borderRadius: BorderRadius.circular(28),
         child: Container(
-          width: 42,
-          height: 42,
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.07),
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+            gradient: const LinearGradient(
+              colors: [Color(0xFF1c73c9), Color(0xFF0f3d76)],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+            borderRadius: BorderRadius.circular(28),
+            boxShadow: [
+              BoxShadow(
+                color: const Color(0xFF13BAFF).withValues(alpha: 0.24),
+                blurRadius: 16,
+                offset: const Offset(0, 7),
+              ),
+            ],
           ),
-          child: Icon(icon, color: Colors.white, size: 20),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.star, color: Colors.pinkAccent.shade100, size: 18),
+              const SizedBox(width: 6),
+              Text(
+                'PRO',
+                style: GoogleFonts.poppins(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -847,23 +1059,32 @@ class _SuggestionChip extends StatelessWidget {
       opacity: enabled ? 1 : 0.55,
       child: InkWell(
         onTap: enabled ? onTap : null,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(10),
         child: Container(
           constraints: const BoxConstraints(maxWidth: 260),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 10),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.08),
-            borderRadius: BorderRadius.circular(14),
+            gradient: LinearGradient(
+              colors: [
+                const Color(0xFF1b4a97).withValues(alpha: 0.95),
+                const Color(0xFF113167).withValues(alpha: 0.95),
+              ],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+            borderRadius: BorderRadius.circular(12),
             border: Border.all(
-              color: const Color(0xFF31D6C8).withValues(alpha: 0.3),
+              color: Colors.white.withValues(alpha: 0.16),
+              width: 1,
             ),
           ),
           child: Text(
             text,
-            textAlign: TextAlign.center,
+            textAlign: TextAlign.left,
             style: GoogleFonts.poppins(
               color: Colors.white,
-              fontSize: 13,
+              fontSize: 14,
+              height: 1.25,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -873,56 +1094,108 @@ class _SuggestionChip extends StatelessWidget {
   }
 }
 
-class _SendButton extends StatelessWidget {
+class _ComposerIconButton extends StatelessWidget {
+  final IconData icon;
+  final String tooltip;
   final bool enabled;
-  final bool isSending;
+  final bool isBusy;
   final VoidCallback onTap;
 
-  const _SendButton({
-    required this.enabled,
-    required this.isSending,
+  const _ComposerIconButton({
+    required this.icon,
+    required this.tooltip,
     required this.onTap,
+    this.enabled = true,
+    this.isBusy = false,
   });
 
   @override
   Widget build(BuildContext context) {
     return Tooltip(
-      message: 'Send',
+      message: tooltip,
       child: InkWell(
         onTap: enabled ? onTap : null,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(12),
         child: AnimatedOpacity(
           opacity: enabled ? 1 : 0.48,
           duration: const Duration(milliseconds: 180),
           child: Container(
-            width: 52,
-            height: 52,
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [Color(0xFF31D6C8), Color(0xFF316BE6)],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              borderRadius: BorderRadius.circular(16),
-              boxShadow: [
-                BoxShadow(
-                  color: const Color(0xFF31D6C8).withValues(alpha: 0.18),
-                  blurRadius: 18,
-                  offset: const Offset(0, 8),
-                ),
-              ],
-            ),
-            child: isSending
+            width: 50,
+            height: 50,
+            decoration: _chatPanelDecoration(radius: 12),
+            child: isBusy
                 ? const Padding(
                     padding: EdgeInsets.all(15),
                     child: CircularProgressIndicator(
                       strokeWidth: 2,
-                      color: Colors.white,
+                      color: Color(0xFF00B7FF),
                     ),
                   )
-                : const Icon(Icons.send_rounded, color: Colors.white),
+                : Icon(icon, color: const Color(0xFF7fb3ff), size: 24),
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _ImageAttachmentPreview extends StatelessWidget {
+  final XFile image;
+  final VoidCallback onRemove;
+
+  const _ImageAttachmentPreview({required this.image, required this.onRemove});
+
+  @override
+  Widget build(BuildContext context) {
+    final fileName = image.name.trim().isEmpty ? 'Selected image' : image.name;
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: const Color(0xFF0c1f40).withValues(alpha: 0.96),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFF4a7ec5), width: 1),
+      ),
+      child: Row(
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: Image.file(
+              File(image.path),
+              width: 42,
+              height: 42,
+              fit: BoxFit.cover,
+              errorBuilder: (_, _, _) => Container(
+                width: 42,
+                height: 42,
+                color: Colors.white.withValues(alpha: 0.08),
+                child: const Icon(
+                  Icons.image_outlined,
+                  color: Color(0xFF7fb3ff),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              fileName,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: GoogleFonts.poppins(
+                color: Colors.white,
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+          IconButton(
+            tooltip: 'Remove image',
+            onPressed: onRemove,
+            icon: const Icon(Icons.close, color: Colors.white70, size: 20),
+          ),
+        ],
       ),
     );
   }
@@ -1218,4 +1491,12 @@ class _HistorySheet extends StatelessWidget {
     }
     return '${local.day}/${local.month}/${local.year}';
   }
+}
+
+double _screenHorizontalPadding(BuildContext context) {
+  return _clampDouble(MediaQuery.sizeOf(context).width * 0.05, 16, 22);
+}
+
+double _clampDouble(double value, double min, double max) {
+  return value.clamp(min, max).toDouble();
 }

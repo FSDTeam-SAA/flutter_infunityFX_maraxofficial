@@ -14,5 +14,6 @@ abstract base class AiChatInterface extends BaseRepository {
   Future<Either<DataCRUDFailure, Success<SendAiMessageResult>>> sendAiMessage({
     required String message,
     String? chatId,
+    String? imagePath,
   });
 }

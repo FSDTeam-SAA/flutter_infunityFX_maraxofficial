@@ -1,4 +1,5 @@
 import 'package:dartz/dartz.dart';
+import 'package:dio/dio.dart';
 import 'package:ifinityfx_maraxofficiel/core/api_handler/failure.dart';
 import 'package:ifinityfx_maraxofficiel/core/api_handler/success.dart';
 import 'package:ifinityfx_maraxofficiel/core/constants/api_endpoints.dart';
@@ -48,16 +49,30 @@ final class AiChatInterfaceImpl extends AiChatInterface {
   Future<Either<DataCRUDFailure, Success<SendAiMessageResult>>> sendAiMessage({
     required String message,
     String? chatId,
+    String? imagePath,
   }) {
     return asyncTryCatch(
       tryFunc: () async {
+        final hasImage = imagePath != null && imagePath.trim().isNotEmpty;
+        final requestData = hasImage
+            ? FormData.fromMap(<String, dynamic>{
+                'message': message,
+                if (chatId != null && chatId.trim().isNotEmpty)
+                  'chatId': chatId.trim(),
+                'image': await MultipartFile.fromFile(
+                  imagePath.trim(),
+                  filename: imagePath.trim().split('/').last,
+                ),
+              })
+            : <String, dynamic>{
+                'message': message,
+                if (chatId != null && chatId.trim().isNotEmpty)
+                  'chatId': chatId.trim(),
+              };
+
         final response = await appPigeon.post(
           ApiEndpoints.sendAiMessage,
-          data: <String, dynamic>{
-            'message': message,
-            if (chatId != null && chatId.trim().isNotEmpty)
-              'chatId': chatId.trim(),
-          },
+          data: requestData,
         );
         return Success<SendAiMessageResult>(
           message: _readResponseMessage(response.data, 'Message sent'),
