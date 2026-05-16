@@ -54,8 +54,12 @@ class _AiChartAnalyzerScreenState extends State<AiChartAnalyzerScreen> {
   XFile? _pickedImage;
   _AnalysisResult? _activeResult;
   bool _isAnalyzing = false;
-  _NormalizedRect _selection =
-      const _NormalizedRect(left: 0.16, top: 0.16, width: 0.64, height: 0.48);
+  _NormalizedRect _selection = const _NormalizedRect(
+    left: 0.16,
+    top: 0.16,
+    width: 0.64,
+    height: 0.48,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -152,7 +156,7 @@ class _AiChartAnalyzerScreenState extends State<AiChartAnalyzerScreen> {
             ),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.25),
+                color: Colors.black.withValues(alpha: 0.25),
                 blurRadius: 14,
                 offset: const Offset(0, 8),
               ),
@@ -201,7 +205,7 @@ class _AiChartAnalyzerScreenState extends State<AiChartAnalyzerScreen> {
           border: Border.all(color: const Color(0xFF4a7ec5)),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.22),
+              color: Colors.black.withValues(alpha: 0.22),
               blurRadius: 16,
               offset: const Offset(0, 12),
             ),
@@ -238,7 +242,7 @@ class _AiChartAnalyzerScreenState extends State<AiChartAnalyzerScreen> {
         border: Border.all(color: const Color(0xFF1e6ac3), width: 1.2),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.25),
+            color: Colors.black.withValues(alpha: 0.25),
             blurRadius: 18,
             offset: const Offset(0, 12),
           ),
@@ -250,8 +254,11 @@ class _AiChartAnalyzerScreenState extends State<AiChartAnalyzerScreen> {
         children: [
           LayoutBuilder(
             builder: (context, constraints) {
-              final double height =
-                  _clamp(constraints.maxWidth * 0.7, 220, 340);
+              final double height = _clamp(
+                constraints.maxWidth * 0.7,
+                220,
+                340,
+              );
               final bool hasImage = _pickedImage != null;
               final Rect selectionRect = _selection.toRect(
                 constraints.maxWidth,
@@ -283,14 +290,18 @@ class _AiChartAnalyzerScreenState extends State<AiChartAnalyzerScreen> {
                                   children: [
                                     Icon(
                                       Icons.upload_rounded,
-                                      color: Colors.white.withOpacity(0.7),
+                                      color: Colors.white.withValues(
+                                        alpha: 0.7,
+                                      ),
                                       size: 42,
                                     ),
                                     const SizedBox(height: 10),
                                     Text(
                                       'Drop a chart or import to begin',
                                       style: GoogleFonts.poppins(
-                                        color: Colors.white.withOpacity(0.75),
+                                        color: Colors.white.withValues(
+                                          alpha: 0.75,
+                                        ),
                                         fontSize: 15,
                                       ),
                                     ),
@@ -299,52 +310,49 @@ class _AiChartAnalyzerScreenState extends State<AiChartAnalyzerScreen> {
                               ),
                       ),
                     ),
-                    Positioned.fromRect(
-                      rect: selectionRect,
-                      child: GestureDetector(
-                        onPanUpdate: hasImage
-                            ? (details) => _moveSelection(
-                                  details.delta,
-                                  constraints,
-                                  height,
-                                )
-                            : null,
-                        child: Container(
-                          decoration: BoxDecoration(
-                            border: Border.all(
-                              color: Colors.white.withOpacity(0.65),
-                              width: 1.6,
-                            ),
-                            borderRadius: BorderRadius.circular(12),
-                            color: Colors.white.withOpacity(0.05),
+                    if (hasImage)
+                      Positioned.fromRect(
+                        rect: selectionRect,
+                        child: GestureDetector(
+                          onPanUpdate: (details) => _moveSelection(
+                            details.delta,
+                            constraints,
+                            height,
                           ),
-                          child: Stack(
-                            children: [
-                              Positioned(
-                                right: -14,
-                                bottom: -14,
-                                child: GestureDetector(
-                                  behavior: HitTestBehavior.translucent,
-                                  onPanUpdate: hasImage
-                                      ? (details) => _resizeSelection(
-                                            details.delta,
-                                            constraints,
-                                            height,
-                                          )
-                                      : null,
-                                  child: _grip(),
+                          child: Container(
+                            decoration: BoxDecoration(
+                              border: Border.all(
+                                color: Colors.white.withValues(alpha: 0.65),
+                                width: 1.6,
+                              ),
+                              borderRadius: BorderRadius.circular(12),
+                              color: Colors.white.withValues(alpha: 0.05),
+                            ),
+                            child: Stack(
+                              children: [
+                                Positioned(
+                                  right: -14,
+                                  bottom: -14,
+                                  child: GestureDetector(
+                                    behavior: HitTestBehavior.translucent,
+                                    onPanUpdate: (details) => _resizeSelection(
+                                      details.delta,
+                                      constraints,
+                                      height,
+                                    ),
+                                    child: _grip(),
+                                  ),
                                 ),
-                              ),
-                              Positioned(
-                                left: 6,
-                                top: 6,
-                                child: _grip(isCorner: true),
-                              ),
-                            ],
+                                Positioned(
+                                  left: 6,
+                                  top: 6,
+                                  child: _grip(isCorner: true),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ),
-                    ),
                   ],
                 ),
               );
@@ -354,7 +362,7 @@ class _AiChartAnalyzerScreenState extends State<AiChartAnalyzerScreen> {
           Text(
             'Drag the frame and resize grip to focus the chart area',
             style: GoogleFonts.poppins(
-              color: Colors.white.withOpacity(0.75),
+              color: Colors.white.withValues(alpha: 0.75),
               fontSize: 14,
             ),
           ),
@@ -379,7 +387,7 @@ class _AiChartAnalyzerScreenState extends State<AiChartAnalyzerScreen> {
           border: Border.all(color: const Color(0xFF1e6ac3)),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.24),
+              color: Colors.black.withValues(alpha: 0.24),
               blurRadius: 16,
               offset: const Offset(0, 12),
             ),
@@ -429,7 +437,8 @@ class _AiChartAnalyzerScreenState extends State<AiChartAnalyzerScreen> {
   }
 
   Widget _buildResultCard() {
-    final _AnalysisResult result = _activeResult ??
+    final _AnalysisResult result =
+        _activeResult ??
         _AnalysisResult(
           asset: 'XAUUSD',
           timeframe: '1H',
@@ -451,10 +460,10 @@ class _AiChartAnalyzerScreenState extends State<AiChartAnalyzerScreen> {
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: Colors.white.withOpacity(0.1)),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.23),
+            color: Colors.black.withValues(alpha: 0.23),
             blurRadius: 18,
             offset: const Offset(0, 12),
           ),
@@ -475,7 +484,9 @@ class _AiChartAnalyzerScreenState extends State<AiChartAnalyzerScreen> {
                 ),
               ),
               const Spacer(),
-              _pill('${(result.confidence * 100).toStringAsFixed(0)}% Confidence'),
+              _pill(
+                '${(result.confidence * 100).toStringAsFixed(0)}% Confidence',
+              ),
             ],
           ),
           const SizedBox(height: 12),
@@ -492,8 +503,11 @@ class _AiChartAnalyzerScreenState extends State<AiChartAnalyzerScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              _valueRow('Stop Loss', _formatPrice(result.stopLoss),
-                  color: Colors.redAccent.shade200),
+              _valueRow(
+                'Stop Loss',
+                _formatPrice(result.stopLoss),
+                color: Colors.redAccent.shade200,
+              ),
               _valueRow(
                 'Take Profit',
                 _formatPrice(result.takeProfit),
@@ -504,10 +518,16 @@ class _AiChartAnalyzerScreenState extends State<AiChartAnalyzerScreen> {
           const SizedBox(height: 6),
           Row(
             children: [
-              _valueRow('Risk:Ratio', '1:${(1 / result.rr).toStringAsFixed(1)}'),
+              _valueRow(
+                'Risk:Ratio',
+                '1:${(1 / result.rr).toStringAsFixed(1)}',
+              ),
               const Spacer(),
-              _valueRow('Risk Level', result.riskLevel,
-                  color: Colors.amber.shade300),
+              _valueRow(
+                'Risk Level',
+                result.riskLevel,
+                color: Colors.amber.shade300,
+              ),
             ],
           ),
           const SizedBox(height: 12),
@@ -519,7 +539,9 @@ class _AiChartAnalyzerScreenState extends State<AiChartAnalyzerScreen> {
 
   Widget _signalCard(_AnalysisResult result) {
     final bool isBuy = result.signal == _Signal.buy;
-    final Color start = isBuy ? const Color(0xFF1f9d50) : const Color(0xFFb5333e);
+    final Color start = isBuy
+        ? const Color(0xFF1f9d50)
+        : const Color(0xFFb5333e);
     final Color end = isBuy ? const Color(0xFF0e7b3b) : const Color(0xFF7c1a2e);
     final String label = isBuy ? 'BUY SIGNAL' : 'SELL SIGNAL';
 
@@ -556,7 +578,7 @@ class _AiChartAnalyzerScreenState extends State<AiChartAnalyzerScreen> {
                 Text(
                   'Short term',
                   style: GoogleFonts.poppins(
-                    color: Colors.white.withOpacity(0.85),
+                    color: Colors.white.withValues(alpha: 0.85),
                     fontWeight: FontWeight.w500,
                   ),
                 ),
@@ -578,7 +600,7 @@ class _AiChartAnalyzerScreenState extends State<AiChartAnalyzerScreen> {
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.white.withOpacity(0.08)),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
       ),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       child: Row(
@@ -590,7 +612,7 @@ class _AiChartAnalyzerScreenState extends State<AiChartAnalyzerScreen> {
                 Text(
                   'Standard Plan: 1/1 analysis used this week',
                   style: GoogleFonts.poppins(
-                    color: Colors.white.withOpacity(0.9),
+                    color: Colors.white.withValues(alpha: 0.9),
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
                   ),
@@ -613,7 +635,9 @@ class _AiChartAnalyzerScreenState extends State<AiChartAnalyzerScreen> {
 
   Widget _historyTile(_AnalysisResult result) {
     final bool isBuy = result.signal == _Signal.buy;
-    final Color pillColor = isBuy ? const Color(0xFF59d186) : const Color(0xFFd15656);
+    final Color pillColor = isBuy
+        ? const Color(0xFF59d186)
+        : const Color(0xFFd15656);
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
@@ -625,7 +649,7 @@ class _AiChartAnalyzerScreenState extends State<AiChartAnalyzerScreen> {
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.white.withOpacity(0.08)),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
       ),
       child: Row(
         children: [
@@ -644,7 +668,7 @@ class _AiChartAnalyzerScreenState extends State<AiChartAnalyzerScreen> {
               Text(
                 _formatDate(result.timestamp),
                 style: GoogleFonts.poppins(
-                  color: Colors.white.withOpacity(0.75),
+                  color: Colors.white.withValues(alpha: 0.75),
                   fontSize: 13,
                 ),
               ),
@@ -655,12 +679,14 @@ class _AiChartAnalyzerScreenState extends State<AiChartAnalyzerScreen> {
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
-                  color: pillColor.withOpacity(0.2),
+                  color: pillColor.withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: pillColor.withOpacity(0.4)),
+                  border: Border.all(color: pillColor.withValues(alpha: 0.4)),
                 ),
                 child: Text(
                   isBuy ? 'Buy' : 'Sell',
@@ -674,7 +700,7 @@ class _AiChartAnalyzerScreenState extends State<AiChartAnalyzerScreen> {
               Text(
                 '${(result.confidence * 100).toStringAsFixed(0)}%',
                 style: GoogleFonts.poppins(
-                  color: Colors.white.withOpacity(0.85),
+                  color: Colors.white.withValues(alpha: 0.85),
                   fontSize: 13,
                 ),
               ),
@@ -693,7 +719,7 @@ class _AiChartAnalyzerScreenState extends State<AiChartAnalyzerScreen> {
         borderRadius: BorderRadius.circular(18),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.2),
+            color: Colors.black.withValues(alpha: 0.2),
             blurRadius: 10,
             offset: const Offset(0, 6),
           ),
@@ -716,7 +742,7 @@ class _AiChartAnalyzerScreenState extends State<AiChartAnalyzerScreen> {
         Text(
           label,
           style: GoogleFonts.poppins(
-            color: Colors.white.withOpacity(0.78),
+            color: Colors.white.withValues(alpha: 0.78),
             fontWeight: FontWeight.w500,
           ),
         ),
@@ -739,7 +765,7 @@ class _AiChartAnalyzerScreenState extends State<AiChartAnalyzerScreen> {
         Text(
           label,
           style: GoogleFonts.poppins(
-            color: Colors.white.withOpacity(0.75),
+            color: Colors.white.withValues(alpha: 0.75),
             fontWeight: FontWeight.w500,
           ),
         ),
@@ -761,10 +787,10 @@ class _AiChartAnalyzerScreenState extends State<AiChartAnalyzerScreen> {
       decoration: BoxDecoration(
         color: Colors.white,
         shape: BoxShape.circle,
-        border: Border.all(color: Colors.black.withOpacity(0.08)),
+        border: Border.all(color: Colors.black.withValues(alpha: 0.08)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.25),
+            color: Colors.black.withValues(alpha: 0.25),
             blurRadius: 8,
             offset: const Offset(0, 4),
           ),
@@ -788,7 +814,7 @@ class _AiChartAnalyzerScreenState extends State<AiChartAnalyzerScreen> {
         borderRadius: BorderRadius.circular(22),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.2),
+            color: Colors.black.withValues(alpha: 0.2),
             blurRadius: 12,
             offset: const Offset(0, 8),
           ),
@@ -817,8 +843,12 @@ class _AiChartAnalyzerScreenState extends State<AiChartAnalyzerScreen> {
     setState(() {
       _pickedImage = file;
       _activeResult = null;
-      _selection =
-          const _NormalizedRect(left: 0.16, top: 0.16, width: 0.64, height: 0.48);
+      _selection = const _NormalizedRect(
+        left: 0.16,
+        top: 0.16,
+        width: 0.64,
+        height: 0.48,
+      );
     });
   }
 
@@ -868,11 +898,7 @@ class _AiChartAnalyzerScreenState extends State<AiChartAnalyzerScreen> {
     );
   }
 
-  void _moveSelection(
-    Offset delta,
-    BoxConstraints constraints,
-    double height,
-  ) {
+  void _moveSelection(Offset delta, BoxConstraints constraints, double height) {
     final double dx = delta.dx / constraints.maxWidth;
     final double dy = delta.dy / height;
     setState(() {
