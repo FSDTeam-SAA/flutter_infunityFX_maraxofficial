@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:ifinityfx_maraxofficiel/core/services/app_pigeon/app_pigeon.dart';
+import 'package:ifinityfx_maraxofficiel/feature/auth/presentation/screen/login_screen.dart';
 import 'package:ifinityfx_maraxofficiel/feature/profile/implement/profile_interface_impl.dart';
 import 'package:ifinityfx_maraxofficiel/feature/profile/interface/profile_interface.dart';
 import 'package:ifinityfx_maraxofficiel/feature/profile/model/mt_account_model.dart';
@@ -230,10 +231,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFF1c71c7).withOpacity(0.6)),
+        border: Border.all(
+          color: const Color(0xFF1c71c7).withValues(alpha: 0.6),
+        ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.2),
+            color: Colors.black.withValues(alpha: 0.2),
             blurRadius: 14,
             offset: const Offset(0, 8),
           ),
@@ -255,7 +258,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.2),
+                      color: Colors.black.withValues(alpha: 0.2),
                       blurRadius: 10,
                       offset: const Offset(0, 6),
                     ),
@@ -279,7 +282,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       ? Image.network(
                           avatarUrl,
                           fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) => const Icon(
+                          errorBuilder: (_, _, _) => const Icon(
                             Icons.person,
                             color: Colors.white70,
                             size: 26,
@@ -288,7 +291,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       : Image.asset(
                           Assets.appLogo,
                           fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) => const Icon(
+                          errorBuilder: (_, _, _) => const Icon(
                             Icons.person,
                             color: Colors.white70,
                             size: 26,
@@ -313,7 +316,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     Text(
                       subtitle,
                       style: GoogleFonts.poppins(
-                        color: Colors.white.withOpacity(0.75),
+                        color: Colors.white.withValues(alpha: 0.75),
                         fontSize: 13,
                       ),
                     ),
@@ -342,7 +345,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         borderRadius: BorderRadius.circular(14),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.16),
+            color: Colors.black.withValues(alpha: 0.16),
             blurRadius: 12,
             offset: const Offset(0, 8),
           ),
@@ -402,10 +405,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFF2ac08a).withOpacity(0.55)),
+        border: Border.all(
+          color: const Color(0xFF2ac08a).withValues(alpha: 0.55),
+        ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.2),
+            color: Colors.black.withValues(alpha: 0.2),
             blurRadius: 14,
             offset: const Offset(0, 8),
           ),
@@ -455,7 +460,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         Text(
           'Loading connections...',
           style: GoogleFonts.poppins(
-            color: Colors.white.withOpacity(0.75),
+            color: Colors.white.withValues(alpha: 0.75),
             fontSize: 13,
           ),
         ),
@@ -470,7 +475,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         Text(
           _mtError ?? 'Unable to load accounts.',
           style: GoogleFonts.poppins(
-            color: Colors.white.withOpacity(0.75),
+            color: Colors.white.withValues(alpha: 0.75),
             fontSize: 13,
           ),
         ),
@@ -478,7 +483,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         _ghostButton(
           label: 'Retry',
           textColor: const Color(0xFF1c73c9),
-          background: Colors.white.withOpacity(0.12),
+          background: Colors.white.withValues(alpha: 0.12),
           onTap: _fetchMtAccounts,
         ),
       ],
@@ -489,7 +494,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return Text(
       'No MT4/MT5 accounts connected yet.',
       style: GoogleFonts.poppins(
-        color: Colors.white.withOpacity(0.72),
+        color: Colors.white.withValues(alpha: 0.72),
         fontSize: 13,
       ),
     );
@@ -510,7 +515,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       decoration: BoxDecoration(
         color: const Color(0xFF062446),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.white.withOpacity(0.06)),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -534,7 +539,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     Text(
                       'Name: ${account.displayAccountName}',
                       style: GoogleFonts.poppins(
-                        color: Colors.white.withOpacity(0.72),
+                        color: Colors.white.withValues(alpha: 0.72),
                         fontSize: 12,
                       ),
                     ),
@@ -542,7 +547,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     Text(
                       'Broker: ${account.displayBroker}',
                       style: GoogleFonts.poppins(
-                        color: Colors.white.withOpacity(0.72),
+                        color: Colors.white.withValues(alpha: 0.72),
                         fontSize: 12,
                       ),
                     ),
@@ -550,7 +555,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     Text(
                       'Login: ${account.displayAccountNumber}',
                       style: GoogleFonts.poppins(
-                        color: Colors.white.withOpacity(0.72),
+                        color: Colors.white.withValues(alpha: 0.72),
                         fontSize: 12,
                       ),
                     ),
@@ -558,7 +563,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     Text(
                       'Server: ${account.displayServer}',
                       style: GoogleFonts.poppins(
-                        color: Colors.white.withOpacity(0.72),
+                        color: Colors.white.withValues(alpha: 0.72),
                         fontSize: 12,
                       ),
                     ),
@@ -576,9 +581,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     vertical: 10,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.08),
+                    color: Colors.white.withValues(alpha: 0.08),
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: Colors.white.withOpacity(0.08)),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.08),
+                    ),
                   ),
                   child: isSummaryLoading
                       ? const SizedBox(
@@ -634,10 +641,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFF1c71c7).withOpacity(0.55)),
+        border: Border.all(
+          color: const Color(0xFF1c71c7).withValues(alpha: 0.55),
+        ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.18),
+            color: Colors.black.withValues(alpha: 0.18),
             blurRadius: 14,
             offset: const Offset(0, 8),
           ),
@@ -663,7 +672,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         decoration: BoxDecoration(
           color: const Color(0xFF062446),
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: Colors.white.withOpacity(0.06)),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
         ),
         child: Row(
           children: [
@@ -694,7 +703,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     Text(
                       item.subtitle,
                       style: GoogleFonts.poppins(
-                        color: Colors.white.withOpacity(0.6),
+                        color: Colors.white.withValues(alpha: 0.6),
                         fontSize: 12,
                       ),
                     ),
@@ -723,7 +732,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           borderRadius: BorderRadius.circular(30),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.18),
+              color: Colors.black.withValues(alpha: 0.18),
               blurRadius: 12,
               offset: const Offset(0, 8),
             ),
@@ -801,9 +810,22 @@ class _ProfileScreenState extends State<ProfileScreen> {
         _pushScreen(const FaqScreen());
         break;
       case _SettingsDestination.logout:
-        _showSnackBar('Log Out');
+        _logout();
         break;
     }
+  }
+
+  Future<void> _logout() async {
+    try {
+      await Get.find<AppPigeon>().logOut();
+    } catch (_) {
+      // Even if local storage throws, keep the user on the current screen.
+      _showSnackBar('Could not log out. Please try again.');
+      return;
+    }
+
+    if (!mounted) return;
+    Get.offAll(() => const LoginScreen());
   }
 
   Future<T?> _pushScreen<T>(Widget screen) {
@@ -869,7 +891,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
             end: Alignment.bottomRight,
           ),
           borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: const Color(0xFF1c71c7).withOpacity(0.55)),
+          border: Border.all(
+            color: const Color(0xFF1c71c7).withValues(alpha: 0.55),
+          ),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -897,7 +921,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             Text(
               summary.account.displayAccountName,
               style: GoogleFonts.poppins(
-                color: Colors.white.withOpacity(0.78),
+                color: Colors.white.withValues(alpha: 0.78),
                 fontSize: 13,
               ),
             ),
@@ -942,7 +966,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       decoration: BoxDecoration(
         color: const Color(0xFF062446),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.white.withOpacity(0.05)),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.05)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -950,7 +974,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           Text(
             label,
             style: GoogleFonts.poppins(
-              color: Colors.white.withOpacity(0.62),
+              color: Colors.white.withValues(alpha: 0.62),
               fontSize: 11,
               fontWeight: FontWeight.w500,
             ),
