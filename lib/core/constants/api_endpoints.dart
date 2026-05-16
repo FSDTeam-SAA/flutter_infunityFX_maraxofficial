@@ -95,6 +95,16 @@ base class ApiEndpoints {
   /// ### get
   static String mtSummary(String accountId) => _Mt.summary(accountId);
 
+  // ---------------------- AI CHAT -----------------------------
+  /// ### get
+  static const String listAiChats = _AiChat.chat;
+
+  /// ### get
+  static String getAiChat(String chatId) => _AiChat.chatById(chatId);
+
+  /// ### post
+  static const String sendAiMessage = _AiChat.chat;
+
   // ---------------------- LICENSE -----------------------------
   /// ### post
   static const String createLicense = _License.create;
@@ -241,6 +251,13 @@ class _Mt {
   static const String connect = '$_mtRoute/connect';
   static const String list = '$_mtRoute/list';
   static String summary(String accountId) => '$_mtRoute/summary/$accountId';
+}
+
+// ---------------------- AI CHAT -----------------------------
+class _AiChat {
+  static const String _aiRoute = '${ApiEndpoints.baseUrl}/ai';
+  static const String chat = '$_aiRoute/chat';
+  static String chatById(String chatId) => '$chat/$chatId';
 }
 
 // ---------------------- LICENSE -----------------------------
