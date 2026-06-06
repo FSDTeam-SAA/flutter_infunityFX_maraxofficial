@@ -105,6 +105,16 @@ base class ApiEndpoints {
   /// ### post
   static const String sendAiMessage = _AiChat.chat;
 
+  // ---------------------- AI CHART ANALYZER -----------------------------
+  /// ### post
+  static const String analyzeChart = _Chart.analyze;
+
+  /// ### get
+  static const String chartHistory = _Chart.history;
+
+  /// ### delete
+  static String deleteChartAnalysis(String id) => _Chart.deleteAnalysis(id);
+
   // ---------------------- LICENSE -----------------------------
   /// ### post
   static const String createLicense = _License.create;
@@ -174,7 +184,7 @@ class _RemoteServer {
 
 class _LocalHostWifi {
   static const String socketUrl = 'http://localhost:5000';
-  static const String baseUrl = 'http://10.10.5.94:5000/api/v1';
+  static const String baseUrl = 'http://10.10.5.19:5000/api/v1';
 }
 
 class _Auth {
@@ -190,6 +200,14 @@ class _Auth {
   //static const String registerVerify = '$_authRoute/verify-otp';
   static const String changePassword = '$_authRoute/change-password';
   static const String resetPassword = '$_authRoute/reset-password';
+}
+
+// ---------------------- AI Chart Analyzer -----------------------------
+class _Chart {
+  static const String _chartRoute = '${ApiEndpoints.baseUrl}/chart';
+  static const String analyze = '$_chartRoute/analyze';
+  static const String history = '$_chartRoute/history';
+  static String deleteAnalysis(String id) => '$_chartRoute/history/$id';
 }
 
 //------------------------------ Interest -----------------------------

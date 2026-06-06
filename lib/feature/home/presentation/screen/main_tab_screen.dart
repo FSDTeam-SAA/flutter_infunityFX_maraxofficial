@@ -54,17 +54,17 @@ class _BottomNavBarScreenState extends State<BottomNavBarScreen>
     _MenuAction(
       icon: Icons.school_outlined,
       label: 'Academy',
-      page: const AcademyScreen(),
+      page: AcademyScreen(),
     ),
     _MenuAction(
       icon: Icons.tv_outlined,
       label: ' Channel',
-      page: const ChannelScreen(),
+      page: ChannelScreen(),
     ),
     _MenuAction(
       icon: Icons.settings_outlined,
       label: 'Settings',
-      page: const ProfileScreen(),
+      page: ProfileScreen(),
     ),
   ];
 
@@ -88,58 +88,65 @@ class _BottomNavBarScreenState extends State<BottomNavBarScreen>
     final Size size = MediaQuery.sizeOf(context);
     final double barHeight = _clamp(size.height * 0.08, 68, 92);
     final double iconSize = _clamp(size.width * 0.065, 22, 26);
+    final double bottomInset = MediaQuery.paddingOf(context).bottom;
 
     return Scaffold(
+      extendBody: true,
       body: Stack(
         children: [
           IndexedStack(
             index: _currentIndex,
             children: _tabs.map((t) => t.page).toList(),
           ),
-          _buildMenuOverlay(size, barHeight),
+          _buildMenuOverlay(size, barHeight, bottomInset),
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: bottomInset + 8,
+            child: _buildFloatingNav(size, barHeight, iconSize),
+          ),
         ],
       ),
-      bottomNavigationBar: SafeArea(
-        minimum: const EdgeInsets.only(bottom: 12, left: 8, right: 8),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(barHeight),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-            child: Container(
-              height: barHeight,
-              margin: EdgeInsets.symmetric(
-                horizontal: size.width * 0.06,
-                vertical: 6,
+    );
+  }
+
+  Widget _buildFloatingNav(Size size, double barHeight, double iconSize) {
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: size.width * 0.08),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(barHeight),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+          child: Container(
+            height: barHeight,
+            decoration: BoxDecoration(
+              color: const Color(0xFF0a111d).withValues(alpha: 0.78),
+              borderRadius: BorderRadius.circular(barHeight),
+              border: Border.all(
+                color: Colors.white.withValues(alpha: 0.18),
+                width: 1,
               ),
-              decoration: BoxDecoration(
-                color: Colors.transparent,
-                borderRadius: BorderRadius.circular(barHeight),
-                border: Border.all(
-                  color: Colors.white.withOpacity(0.18),
-                  width: 1,
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.28),
+                  blurRadius: 18,
+                  offset: const Offset(0, 10),
                 ),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.22),
-                    blurRadius: 18,
-                    offset: const Offset(0, 10),
-                  ),
-                ],
-              ),
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: List.generate(
-                  _tabs.length,
-                  (index) => Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 5),
-                    child: _buildNavIcon(
-                      _tabs[index],
-                      index == _currentIndex,
-                      iconSize,
-                      barHeight * 0.6,
-                      onTap: () => _handleTabTap(index),
-                    ),
+              ],
+            ),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: List.generate(
+                _tabs.length,
+                (index) => Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 5),
+                  child: _buildNavIcon(
+                    _tabs[index],
+                    index == _currentIndex,
+                    iconSize,
+                    barHeight * 0.6,
+                    onTap: () => _handleTabTap(index),
                   ),
                 ),
               ),
@@ -150,7 +157,7 @@ class _BottomNavBarScreenState extends State<BottomNavBarScreen>
     );
   }
 
-  Widget _buildMenuOverlay(Size size, double barHeight) {
+  Widget _buildMenuOverlay(Size size, double barHeight, double bottomInset) {
     final double overlayHeight = _clamp(size.height * 0.12, 88, 110);
     final double buttonSize = _clamp(size.width * 0.105, 36, 46);
     final List<double> angles = _computeAngles(_menuActions.length);
@@ -159,20 +166,21 @@ class _BottomNavBarScreenState extends State<BottomNavBarScreen>
       return const SizedBox.shrink();
     }
 
-    return IgnorePointer(
-      ignoring: !_menuExpanded,
-      child: AnimatedBuilder(
-        animation: _menuController,
-        builder: (_, __) {
-          final double progress = _menuController.value;
-          final double eased = Curves.easeOutBack.transform(progress);
-          final double radius = overlayHeight * 0.48 * (0.45 + 0.55 * eased);
-          return Opacity(
-            opacity: progress,
-            child: Align(
-              alignment: Alignment.bottomCenter,
-              child: Padding(
-                padding: EdgeInsets.only(bottom: barHeight * 0.2),
+    return Positioned(
+      left: 0,
+      right: 0,
+      bottom: bottomInset + barHeight * 1.05,
+      child: IgnorePointer(
+        ignoring: !_menuExpanded,
+        child: AnimatedBuilder(
+          animation: _menuController,
+          builder: (_, _) {
+            final double progress = _menuController.value;
+            final double eased = Curves.easeOutBack.transform(progress);
+            final double radius = overlayHeight * 0.48 * (0.45 + 0.55 * eased);
+            return Opacity(
+              opacity: progress,
+              child: Center(
                 child: SizedBox(
                   height: overlayHeight,
                   width: size.width * 0.7,
@@ -202,9 +210,9 @@ class _BottomNavBarScreenState extends State<BottomNavBarScreen>
                   ),
                 ),
               ),
-            ),
-          );
-        },
+            );
+          },
+        ),
       ),
     );
   }
@@ -238,14 +246,14 @@ class _BottomNavBarScreenState extends State<BottomNavBarScreen>
                   end: Alignment.bottomRight,
                 )
               : null,
-          color: highlight ? null : Colors.white.withOpacity(0.12),
+          color: highlight ? null : Colors.white.withValues(alpha: 0.12),
           border: Border.all(
             color: highlight ? Colors.transparent : Colors.white38,
             width: 1,
           ),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.2),
+              color: Colors.black.withValues(alpha: 0.2),
               blurRadius: 12,
               offset: const Offset(0, 8),
             ),
@@ -289,7 +297,7 @@ class _BottomNavBarScreenState extends State<BottomNavBarScreen>
         ),
         child: Icon(
           action.icon,
-          color: highlight ? Colors.white : Colors.white.withOpacity(0.8),
+          color: highlight ? Colors.white : Colors.white.withValues(alpha: 0.8),
           size: iconSize,
         ),
       ),

@@ -1,4 +1,3 @@
-
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:ifinityfx_maraxofficiel/core/api_handler/failure.dart';
@@ -31,57 +30,15 @@ final class AuthInterfaceImpl extends AuthInterface {
           ApiEndpoints.signup,
           data: param.toJson(),
         );
-        final responseBody = response.data is Map
-            ? Map<String, dynamic>.from(response.data)
-            : <String, dynamic>{};
-        final responseData = responseBody["data"];
-        final payload = responseData is Map
-            ? Map<String, dynamic>.from(responseData)
-            : responseBody;
-        final userData = payload['user'] is Map
-            ? Map<String, dynamic>.from(payload['user'])
-            : payload;
+        final authPayload = _parseAuthPayload(response.data);
 
-        String readString(dynamic value) => value?.toString() ?? '';
-        String pickFirstString(List<dynamic> values) {
-          for (final value in values) {
-            final stringValue = readString(value);
-            if (stringValue.isNotEmpty) {
-              return stringValue;
-            }
-          }
-          return '';
-        }
-
-        final accessToken = pickFirstString([
-          payload['accessToken'],
-          payload['token'],
-          responseBody['accessToken'],
-          responseBody['token'],
-        ]);
-        var refreshToken = pickFirstString([
-          payload['refreshToken'],
-          responseBody['refreshToken'],
-        ]);
-        if (refreshToken.isEmpty) {
-          refreshToken = accessToken;
-        }
-        final userId = pickFirstString([
-          userData['id'],
-          userData['_id'],
-          payload['userId'],
-          payload['_id'],
-          responseBody['userId'],
-          responseBody['_id'],
-        ]);
-
-        if (accessToken.isNotEmpty && refreshToken.isNotEmpty) {
+        if (authPayload.accessToken.isNotEmpty) {
           await appPigeon.saveNewAuth(
             saveAuthParams: SaveNewAuthParams(
-              accessToken: accessToken,
-              refreshToken: refreshToken,
-              data: userData,
-              uid: userId.isNotEmpty ? userId : null,
+              accessToken: authPayload.accessToken,
+              refreshToken: authPayload.refreshToken,
+              data: authPayload.userData,
+              uid: authPayload.userId.isNotEmpty ? authPayload.userId : null,
             ),
           );
         }
@@ -140,48 +97,9 @@ final class AuthInterfaceImpl extends AuthInterface {
         );
       }
 
-      final responseBody = response.data is Map
-          ? Map<String, dynamic>.from(response.data)
-          : <String, dynamic>{};
-      final responseData = responseBody["data"];
-      final payload = responseData is Map
-          ? Map<String, dynamic>.from(responseData)
-          : responseBody;
-      final userData = payload['user'] is Map
-          ? Map<String, dynamic>.from(payload['user'])
-          : payload;
+      final authPayload = _parseAuthPayload(response.data);
 
-      String readString(dynamic value) => value?.toString() ?? '';
-      String pickFirstString(List<dynamic> values) {
-        for (final value in values) {
-          final stringValue = readString(value);
-          if (stringValue.isNotEmpty) {
-            return stringValue;
-          }
-        }
-        return '';
-      }
-
-      final accessToken = pickFirstString([
-        payload['accessToken'],
-        payload['token'],
-        responseBody['accessToken'],
-        responseBody['token'],
-      ]);
-      var refreshToken = pickFirstString([
-        payload['refreshToken'],
-        responseBody['refreshToken'],
-      ]);
-      if (refreshToken.isEmpty) {
-        refreshToken = accessToken;
-      }
-      final role = pickFirstString([
-        userData['role'],
-        payload['role'],
-        responseBody['role'],
-      ]);
-
-      if (accessToken.isEmpty) {
+      if (authPayload.accessToken.isEmpty) {
         return Left(
           DataCRUDFailure(
             failure: Failure.dioFailure,
@@ -191,26 +109,17 @@ final class AuthInterfaceImpl extends AuthInterface {
         );
       }
 
-      final userId = pickFirstString([
-        userData['id'],
-        userData['_id'],
-        payload['userId'],
-        payload['_id'],
-        responseBody['userId'],
-        responseBody['_id'],
-      ]);
-
       // Save tokens directly using AppPigeon service
       await appPigeon.saveNewAuth(
         saveAuthParams: SaveNewAuthParams(
-          accessToken: accessToken,
-          refreshToken: refreshToken,
-          data: userData,
-          uid: userId.isNotEmpty ? userId : null,
+          accessToken: authPayload.accessToken,
+          refreshToken: authPayload.refreshToken,
+          data: authPayload.userData,
+          uid: authPayload.userId.isNotEmpty ? authPayload.userId : null,
         ),
       );
 
-      return Right(Success(data: role));
+      return Right(Success(data: authPayload.role));
     } on DioException catch (e) {
       final statusCode = e.response?.statusCode;
       final responseData = e.response?.data;
@@ -242,10 +151,7 @@ final class AuthInterfaceImpl extends AuthInterface {
   }) async {
     return await asyncTryCatch(
       tryFunc: () async {
-        final response = await appPigeon.post(
-          ApiEndpoints.forgetPassword,
-          data: param.toJson(),
-        );
+        await appPigeon.post(ApiEndpoints.forgetPassword, data: param.toJson());
         return Success(message: 'OTP send to your mail', data: '');
       },
     );
@@ -311,12 +217,84 @@ final class AuthInterfaceImpl extends AuthInterface {
   }) async {
     return await asyncTryCatch(
       tryFunc: () async {
-        await appPigeon.post(
-          ApiEndpoints.changePassword,
-          data: param.toJson(),
-        );
+        await appPigeon.post(ApiEndpoints.changePassword, data: param.toJson());
         return Success(message: 'Password changed successfully', data: '');
       },
     );
   }
+
+  _AuthPayload _parseAuthPayload(dynamic responseData) {
+    final responseBody = responseData is Map
+        ? Map<String, dynamic>.from(responseData)
+        : <String, dynamic>{};
+    final data = responseBody['data'];
+    final payload = data is Map
+        ? Map<String, dynamic>.from(data)
+        : responseBody;
+    final user = payload['user'];
+    final userData = user is Map
+        ? Map<String, dynamic>.from(user)
+        : <String, dynamic>{};
+    final mergedUserData = <String, dynamic>{...payload, ...userData};
+
+    final accessToken = _pickFirstString([
+      payload['accessToken'],
+      payload['access_token'],
+      payload['token'],
+      responseBody['accessToken'],
+      responseBody['access_token'],
+      responseBody['token'],
+    ]);
+    final refreshToken = _pickFirstString([
+      payload['refreshToken'],
+      payload['refresh_token'],
+      responseBody['refreshToken'],
+      responseBody['refresh_token'],
+    ]);
+
+    return _AuthPayload(
+      accessToken: accessToken,
+      refreshToken: refreshToken.isNotEmpty ? refreshToken : accessToken,
+      userId: _pickFirstString([
+        mergedUserData['id'],
+        mergedUserData['_id'],
+        payload['userId'],
+        payload['uid'],
+        responseBody['userId'],
+        responseBody['uid'],
+      ]),
+      role: _pickFirstString([
+        mergedUserData['role'],
+        payload['role'],
+        responseBody['role'],
+      ]),
+      userData: mergedUserData,
+    );
+  }
+
+  String _pickFirstString(List<dynamic> values) {
+    for (final value in values) {
+      final stringValue = value?.toString().trim() ?? '';
+      if (stringValue.isNotEmpty) {
+        return stringValue;
+      }
+    }
+    return '';
+  }
+}
+
+class _AuthPayload {
+  final String accessToken;
+  final String refreshToken;
+  final String userId;
+  final String role;
+  final Map<String, dynamic> userData;
+
+  const _AuthPayload({
+    required this.accessToken,
+    required this.refreshToken,
+    required this.userId,
+    required this.role,
+    required this.userData,
+  });
 }

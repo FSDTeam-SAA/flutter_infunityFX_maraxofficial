@@ -34,10 +34,7 @@ class AppPigeon {
   final FlutterSecureStorage _secureStorage = FlutterSecureStorage();
   final RefreshTokenManagerInterface refreshTokenManager;
   final String baseUrl;
-  AppPigeon(
-    this.refreshTokenManager, {
-    required this.baseUrl,
-  }) {
+  AppPigeon(this.refreshTokenManager, {required this.baseUrl}) {
     // Set base url
     _dio.options.baseUrl = baseUrl;
     // Initializes and adds auth interceptor
@@ -62,7 +59,7 @@ class AppPigeon {
     if (token == null) {
       return;
     }
-    if(_socketService._socket != null) {
+    if (_socketService._socket != null) {
       _socketService._disposeSocket();
     }
     final socketConnectParam = SocketConnectParam(
@@ -75,7 +72,7 @@ class AppPigeon {
 
   Stream<AuthStatus> get authStream => _authService.authStream;
 
-  Future<AuthStatus> currentAuth() async=> _authService.currentAuth();
+  Future<AuthStatus> currentAuth() async => _authService.currentAuth();
 
   Future<void> saveNewAuth({required SaveNewAuthParams saveAuthParams}) async {
     await _authService.saveNewAuth(saveNewAuthParams: saveAuthParams);
@@ -87,7 +84,7 @@ class AppPigeon {
     await _authService.updateCurrentAuth(updateAuthParams: updateAuthParams);
   }
 
-  Future<void> logOut() async{
+  Future<void> logOut() async {
     await _authService.clearCurrentAuthRecord();
   }
 
@@ -101,7 +98,7 @@ class AppPigeon {
   }
 
   Future<Response> post(String path, {dynamic data, Options? options}) {
-    return _dio.post(path, data: data);
+    return _dio.post(path, data: data, options: options);
   }
 
   Future<Response> put(String path, {dynamic data, Options? options}) {
@@ -118,13 +115,21 @@ class AppPigeon {
     Options? options,
     Map<String, dynamic>? queryParameters,
   }) {
-    return _dio.delete(path, data: data, queryParameters: queryParameters);
+    return _dio.delete(
+      path,
+      data: data,
+      options: options,
+      queryParameters: queryParameters,
+    );
   }
 
   /// Listen to socket event
   Stream<dynamic> listen(String channelName) {
-    return _socketService.listen(channelName); // forward events, not just yield the stream object
+    return _socketService.listen(
+      channelName,
+    ); // forward events, not just yield the stream object
   }
+
   /// Emit an event through socket
   void emit(String eventName, [dynamic data]) {
     _socketService.emit(eventName, data);

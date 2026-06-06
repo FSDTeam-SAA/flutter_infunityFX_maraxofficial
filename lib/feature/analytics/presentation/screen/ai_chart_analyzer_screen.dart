@@ -1,9 +1,12 @@
 import 'dart:async';
 import 'dart:io';
-import 'dart:math';
 
+import 'package:dio/dio.dart' as dio;
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:ifinityfx_maraxofficiel/core/constants/api_endpoints.dart';
+import 'package:ifinityfx_maraxofficiel/core/services/app_pigeon/app_pigeon.dart';
 import 'package:image_picker/image_picker.dart';
 
 class AiChartAnalyzerScreen extends StatefulWidget {
@@ -15,51 +18,27 @@ class AiChartAnalyzerScreen extends StatefulWidget {
 
 class _AiChartAnalyzerScreenState extends State<AiChartAnalyzerScreen> {
   final ImagePicker _picker = ImagePicker();
-  final List<_AnalysisResult> _history = [
-    _AnalysisResult(
-      asset: 'EURUSD',
-      timeframe: '1H',
-      signal: _Signal.sell,
-      confidence: 0.92,
-      stopLoss: 1.0845,
-      takeProfit: 1.0742,
-      riskLevel: 'High',
-      rr: 1 / 2.5,
-      timestamp: DateTime(2024, 1, 15),
-    ),
-    _AnalysisResult(
-      asset: 'XAUUSD',
-      timeframe: '1H',
-      signal: _Signal.buy,
-      confidence: 0.85,
-      stopLoss: 2038.50,
-      takeProfit: 2052.30,
-      riskLevel: 'Medium',
-      rr: 1 / 2.5,
-      timestamp: DateTime(2024, 1, 15),
-    ),
-    _AnalysisResult(
-      asset: 'BTCUSDT',
-      timeframe: '4H',
-      signal: _Signal.buy,
-      confidence: 0.78,
-      stopLoss: 41650,
-      takeProfit: 44500,
-      riskLevel: 'Medium',
-      rr: 1 / 2.1,
-      timestamp: DateTime(2024, 1, 15),
-    ),
-  ];
+  late final AppPigeon _appPigeon;
+  final List<_AnalysisResult> _history = [];
 
   XFile? _pickedImage;
   _AnalysisResult? _activeResult;
   bool _isAnalyzing = false;
+  bool _isHistoryLoading = true;
+  String? _historyError;
   _NormalizedRect _selection = const _NormalizedRect(
     left: 0.16,
     top: 0.16,
     width: 0.64,
     height: 0.48,
   );
+
+  @override
+  void initState() {
+    super.initState();
+    _appPigeon = Get.find<AppPigeon>();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _loadHistory());
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -132,11 +111,67 @@ class _AiChartAnalyzerScreenState extends State<AiChartAnalyzerScreen> {
                   ),
                 ),
                 const SizedBox(height: 12),
-                ..._history.map(_historyTile),
+                _buildHistorySection(),
               ],
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildHistorySection() {
+    if (_isHistoryLoading) {
+      return const Center(
+        child: Padding(
+          padding: EdgeInsets.symmetric(vertical: 18),
+          child: CircularProgressIndicator(color: Color(0xFF11B7FF)),
+        ),
+      );
+    }
+
+    if (_historyError != null) {
+      return _stateMessage(
+        _historyError!,
+        actionLabel: 'Retry',
+        onTap: _loadHistory,
+      );
+    }
+
+    if (_history.isEmpty) {
+      return _stateMessage('No chart analysis history yet');
+    }
+
+    return Column(children: _history.map(_historyTile).toList());
+  }
+
+  Widget _stateMessage(
+    String message, {
+    String? actionLabel,
+    VoidCallback? onTap,
+  }) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
+      decoration: BoxDecoration(
+        color: const Color(0xFF0d2243),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              message,
+              style: GoogleFonts.poppins(
+                color: Colors.white.withValues(alpha: 0.78),
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ),
+          if (actionLabel != null && onTap != null)
+            TextButton(onPressed: onTap, child: Text(actionLabel)),
+        ],
       ),
     );
   }
@@ -437,19 +472,7 @@ class _AiChartAnalyzerScreenState extends State<AiChartAnalyzerScreen> {
   }
 
   Widget _buildResultCard() {
-    final _AnalysisResult result =
-        _activeResult ??
-        _AnalysisResult(
-          asset: 'XAUUSD',
-          timeframe: '1H',
-          signal: _Signal.buy,
-          confidence: 0.87,
-          stopLoss: 2038.50,
-          takeProfit: 2052.30,
-          riskLevel: 'Medium',
-          rr: 1 / 2.5,
-          timestamp: DateTime.now(),
-        );
+    final _AnalysisResult? result = _activeResult;
 
     return Container(
       width: double.infinity,
@@ -484,54 +507,68 @@ class _AiChartAnalyzerScreenState extends State<AiChartAnalyzerScreen> {
                 ),
               ),
               const Spacer(),
-              _pill(
-                '${(result.confidence * 100).toStringAsFixed(0)}% Confidence',
-              ),
+              if (result != null)
+                _pill(
+                  '${(result.confidence * 100).toStringAsFixed(0)}% Confidence',
+                ),
             ],
           ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              _metaTile('Asset', result.asset),
-              const SizedBox(width: 18),
-              _metaTile('Timeframe', result.timeframe),
-            ],
-          ),
-          const SizedBox(height: 12),
-          _signalCard(result),
-          const SizedBox(height: 12),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              _valueRow(
-                'Stop Loss',
-                _formatPrice(result.stopLoss),
-                color: Colors.redAccent.shade200,
+          if (result == null) ...[
+            const SizedBox(height: 14),
+            Text(
+              'Import a chart and run analysis to see the live result.',
+              style: GoogleFonts.poppins(
+                color: Colors.white.withValues(alpha: 0.72),
+                fontWeight: FontWeight.w500,
               ),
-              _valueRow(
-                'Take Profit',
-                _formatPrice(result.takeProfit),
-                color: const Color(0xFF6add7e),
-              ),
-            ],
-          ),
-          const SizedBox(height: 6),
-          Row(
-            children: [
-              _valueRow(
-                'Risk:Ratio',
-                '1:${(1 / result.rr).toStringAsFixed(1)}',
-              ),
-              const Spacer(),
-              _valueRow(
-                'Risk Level',
-                result.riskLevel,
-                color: Colors.amber.shade300,
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          _usageCard(),
+            ),
+            const SizedBox(height: 12),
+            _usageCard(),
+          ] else ...[
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                _metaTile('Asset', result.asset),
+                const SizedBox(width: 18),
+                _metaTile('Timeframe', result.timeframe),
+              ],
+            ),
+            const SizedBox(height: 12),
+            _signalCard(result),
+            const SizedBox(height: 12),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                _valueRow(
+                  'Stop Loss',
+                  _formatPrice(result.stopLoss),
+                  color: Colors.redAccent.shade200,
+                ),
+                _valueRow(
+                  'Take Profit',
+                  _formatPrice(result.takeProfit),
+                  color: const Color(0xFF6add7e),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Row(
+              children: [
+                _valueRow(
+                  'Risk:Ratio',
+                  '1:${(1 / result.rr).toStringAsFixed(1)}',
+                ),
+                const Spacer(),
+                _valueRow(
+                  'Risk Level',
+                  result.riskLevel,
+                  color: Colors.amber.shade300,
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            _usageCard(),
+          ],
         ],
       ),
     );
@@ -706,6 +743,18 @@ class _AiChartAnalyzerScreenState extends State<AiChartAnalyzerScreen> {
               ),
             ],
           ),
+          if (result.id != null) ...[
+            const SizedBox(width: 8),
+            IconButton(
+              visualDensity: VisualDensity.compact,
+              tooltip: 'Delete analysis',
+              onPressed: () => _deleteHistory(result),
+              icon: Icon(
+                Icons.delete_outline,
+                color: Colors.white.withValues(alpha: 0.72),
+              ),
+            ),
+          ],
         ],
       ),
     );
@@ -854,47 +903,124 @@ class _AiChartAnalyzerScreenState extends State<AiChartAnalyzerScreen> {
 
   Future<void> _analyze() async {
     if (_pickedImage == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'Add a chart first to analyze',
-            style: GoogleFonts.poppins(fontWeight: FontWeight.w600),
-          ),
-        ),
-      );
+      _showMessage('Add a chart first to analyze');
       return;
     }
     setState(() => _isAnalyzing = true);
-    await Future<void>.delayed(const Duration(milliseconds: 900));
 
-    final _AnalysisResult result = _generateResult();
-    setState(() {
-      _isAnalyzing = false;
-      _activeResult = result;
-      _history.insert(0, result);
-      if (_history.length > 12) {
-        _history.removeLast();
+    try {
+      final imagePath = _pickedImage!.path;
+      final response = await _appPigeon.post(
+        ApiEndpoints.analyzeChart,
+        data: dio.FormData.fromMap(<String, dynamic>{
+          'image': await dio.MultipartFile.fromFile(
+            imagePath,
+            filename: imagePath.split('/').last,
+          ),
+          'asset': 'XAUUSD',
+          'timeframe': '1H',
+        }),
+      );
+      final result = _AnalysisResult.fromPayload(response.data);
+      if (!mounted) return;
+      setState(() {
+        _activeResult = result;
+        _history.removeWhere((item) => item.id != null && item.id == result.id);
+        _history.insert(0, result);
+        if (_history.length > 12) {
+          _history.removeLast();
+        }
+      });
+      _showMessage(
+        _readResponseMessage(response.data, 'Chart analysis complete'),
+      );
+    } catch (error) {
+      if (!mounted) return;
+      _showMessage(_readErrorMessage(error, 'Chart analysis failed'));
+    } finally {
+      if (mounted) {
+        setState(() => _isAnalyzing = false);
       }
-    });
+    }
   }
 
-  _AnalysisResult _generateResult() {
-    final bool buy = DateTime.now().millisecond.isEven;
-    final double confidence =
-        0.78 + (Random().nextDouble() * 0.15); // 78% - 93%
-    final double stop = buy ? 2038.50 : 2048.10;
-    final double tp = buy ? 2052.30 : 2028.30;
+  Future<void> _loadHistory() async {
+    if (!mounted) return;
+    setState(() {
+      _isHistoryLoading = true;
+      _historyError = null;
+    });
 
-    return _AnalysisResult(
-      asset: 'XAUUSD',
-      timeframe: '1H',
-      signal: buy ? _Signal.buy : _Signal.sell,
-      confidence: confidence.clamp(0, 0.98),
-      stopLoss: stop,
-      takeProfit: tp,
-      riskLevel: buy ? 'Medium' : 'High',
-      rr: 1 / 2.5,
-      timestamp: DateTime.now(),
+    try {
+      final response = await _appPigeon.get(ApiEndpoints.chartHistory);
+      final history = _AnalysisResult.listFromPayload(response.data);
+      if (!mounted) return;
+      setState(() {
+        _history
+          ..clear()
+          ..addAll(history);
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _historyError = _readErrorMessage(error, 'Unable to load history');
+      });
+    } finally {
+      if (mounted) {
+        setState(() => _isHistoryLoading = false);
+      }
+    }
+  }
+
+  Future<void> _deleteHistory(_AnalysisResult result) async {
+    final id = result.id;
+    if (id == null) return;
+
+    try {
+      await _appPigeon.delete(ApiEndpoints.deleteChartAnalysis(id));
+      if (!mounted) return;
+      setState(() {
+        _history.removeWhere((item) => item.id == id);
+        if (_activeResult?.id == id) {
+          _activeResult = null;
+        }
+      });
+      _showMessage('Analysis deleted');
+    } catch (error) {
+      if (!mounted) return;
+      _showMessage(_readErrorMessage(error, 'Delete failed'));
+    }
+  }
+
+  String _readResponseMessage(dynamic data, String fallback) {
+    if (data is Map && data['message'] != null) {
+      final message = data['message'].toString().trim();
+      if (message.isNotEmpty) return message;
+    }
+    return fallback;
+  }
+
+  String _readErrorMessage(Object error, String fallback) {
+    if (error is dio.DioException) {
+      final data = error.response?.data;
+      if (data is Map && data['message'] != null) {
+        final message = data['message'].toString().trim();
+        if (message.isNotEmpty) return message;
+      }
+      final message = error.message?.trim();
+      if (message != null && message.isNotEmpty) return message;
+    }
+    return fallback;
+  }
+
+  void _showMessage(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          message,
+          style: GoogleFonts.poppins(fontWeight: FontWeight.w600),
+        ),
+      ),
     );
   }
 
@@ -990,6 +1116,7 @@ class _NormalizedRect {
 }
 
 class _AnalysisResult {
+  final String? id;
   final String asset;
   final String timeframe;
   final _Signal signal;
@@ -1001,6 +1128,7 @@ class _AnalysisResult {
   final DateTime timestamp;
 
   _AnalysisResult({
+    this.id,
     required this.asset,
     required this.timeframe,
     required this.signal,
@@ -1011,6 +1139,107 @@ class _AnalysisResult {
     required this.rr,
     required this.timestamp,
   });
+
+  factory _AnalysisResult.fromPayload(dynamic payload) {
+    final normalized = _unwrapData(payload);
+    return _AnalysisResult.fromJson(_asMap(normalized));
+  }
+
+  factory _AnalysisResult.fromJson(Map<String, dynamic> json) {
+    final signalText = _readString(json['signal'], fallback: 'BUY');
+    final riskRatioText = _readString(json['riskRatio'], fallback: '1:2.5');
+    final confidence = _readDouble(json['confidence']) ?? 87;
+
+    return _AnalysisResult(
+      id: _readOptionalString(json['analysisId'] ?? json['id'] ?? json['_id']),
+      asset: _readString(json['asset'], fallback: 'XAUUSD'),
+      timeframe: _readString(json['timeframe'], fallback: '1H'),
+      signal: signalText.toUpperCase().contains('SELL')
+          ? _Signal.sell
+          : _Signal.buy,
+      confidence: confidence > 1 ? confidence / 100 : confidence,
+      stopLoss: _readDouble(json['stopLoss']) ?? 0,
+      takeProfit: _readDouble(json['takeProfit']) ?? 0,
+      riskLevel: _readString(json['riskLevel'], fallback: 'Medium'),
+      rr: _riskRatioToValue(riskRatioText),
+      timestamp:
+          _readDate(json['analyzedAt'] ?? json['createdAt']) ?? DateTime.now(),
+    );
+  }
+
+  static List<_AnalysisResult> listFromPayload(dynamic payload) {
+    final normalized = _unwrapData(payload);
+    final rawItems = normalized is List
+        ? normalized
+        : _asList(
+            _asMap(normalized)['history'] ??
+                _asMap(normalized)['items'] ??
+                _asMap(normalized)['results'],
+          );
+
+    return rawItems
+        .map(_asMap)
+        .where((item) => item.isNotEmpty)
+        .map(_AnalysisResult.fromJson)
+        .toList();
+  }
 }
 
 enum _Signal { buy, sell }
+
+dynamic _unwrapData(dynamic payload) {
+  if (payload is Map && payload['data'] != null) {
+    return payload['data'];
+  }
+  return payload;
+}
+
+Map<String, dynamic> _asMap(dynamic value) {
+  if (value is Map<String, dynamic>) return value;
+  if (value is Map) return Map<String, dynamic>.from(value);
+  return <String, dynamic>{};
+}
+
+List<dynamic> _asList(dynamic value) {
+  if (value is List) return value;
+  return const [];
+}
+
+String _readString(dynamic value, {String fallback = ''}) {
+  final stringValue = value?.toString().trim() ?? '';
+  return stringValue.isEmpty ? fallback : stringValue;
+}
+
+String? _readOptionalString(dynamic value) {
+  final stringValue = value?.toString().trim() ?? '';
+  return stringValue.isEmpty ? null : stringValue;
+}
+
+double? _readDouble(dynamic value) {
+  if (value is num) return value.toDouble();
+  if (value is String) {
+    final parsed = double.tryParse(value.replaceAll(RegExp(r'[^0-9\.-]'), ''));
+    return parsed;
+  }
+  return null;
+}
+
+DateTime? _readDate(dynamic value) {
+  if (value is DateTime) return value;
+  if (value is String && value.trim().isNotEmpty) {
+    return DateTime.tryParse(value);
+  }
+  return null;
+}
+
+double _riskRatioToValue(String value) {
+  final parts = value.split(':');
+  if (parts.length == 2) {
+    final left = double.tryParse(parts[0].replaceAll(RegExp(r'[^0-9\.]'), ''));
+    final right = double.tryParse(parts[1].replaceAll(RegExp(r'[^0-9\.]'), ''));
+    if (left != null && left > 0 && right != null && right > 0) {
+      return left / right;
+    }
+  }
+  return 1 / 2.5;
+}

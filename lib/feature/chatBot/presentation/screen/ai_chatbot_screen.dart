@@ -485,6 +485,7 @@ class _AiChatbotScreenState extends State<AiChatbotScreen> {
 
   Widget _buildConversation() {
     final horizontalPadding = _screenHorizontalPadding(context);
+    final listBottomPadding = _chatBottomClearance(context);
 
     if (_isInitialLoading && _messages.isEmpty) {
       return ListView(
@@ -492,7 +493,7 @@ class _AiChatbotScreenState extends State<AiChatbotScreen> {
           horizontalPadding,
           12,
           horizontalPadding,
-          14,
+          listBottomPadding,
         ),
         children: const [
           _WelcomeCard(),
@@ -508,7 +509,7 @@ class _AiChatbotScreenState extends State<AiChatbotScreen> {
           horizontalPadding,
           12,
           horizontalPadding,
-          14,
+          listBottomPadding,
         ),
         children: [
           const _WelcomeCard(),
@@ -556,7 +557,7 @@ class _AiChatbotScreenState extends State<AiChatbotScreen> {
         horizontalPadding,
         12,
         horizontalPadding,
-        14,
+        listBottomPadding,
       ),
       children: children,
     );
@@ -564,9 +565,18 @@ class _AiChatbotScreenState extends State<AiChatbotScreen> {
 
   Widget _buildComposer() {
     final horizontalPadding = _screenHorizontalPadding(context);
+    final keyboardInset = MediaQuery.viewInsetsOf(context).bottom;
+    final composerBottomPadding = keyboardInset > 0
+        ? 12.0
+        : MediaQuery.paddingOf(context).bottom + 54.0;
 
     return Padding(
-      padding: EdgeInsets.fromLTRB(horizontalPadding, 8, horizontalPadding, 12),
+      padding: EdgeInsets.fromLTRB(
+        horizontalPadding,
+        8,
+        horizontalPadding,
+        composerBottomPadding,
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -663,6 +673,12 @@ class _AiChatbotScreenState extends State<AiChatbotScreen> {
         curve: Curves.easeOutCubic,
       );
     });
+  }
+
+  double _chatBottomClearance(BuildContext context) {
+    final keyboardInset = MediaQuery.viewInsetsOf(context).bottom;
+    if (keyboardInset > 0) return 24;
+    return MediaQuery.paddingOf(context).bottom + 108;
   }
 }
 
