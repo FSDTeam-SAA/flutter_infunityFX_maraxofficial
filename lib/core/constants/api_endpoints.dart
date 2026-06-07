@@ -3,7 +3,7 @@ import 'package:flutter/foundation.dart';
 base class ApiEndpoints {
   static const String socketUrl = _LocalHostWifi.socketUrl;
 
-  static const String baseUrl = _LocalHostWifi.baseUrl;
+  static const String baseUrl = _RemoteServer.baseUrl;
 
   /// ### post
   static const String login = _Auth.login;
@@ -179,7 +179,8 @@ base class ApiEndpoints {
 class _RemoteServer {
   static const String socketUrl = 'https://ursffiver-backend.onrender.com';
 
-  // static const String baseUrl = 'https://ursffiver-backend.onrender.com/api/v1';
+  static const String baseUrl =
+      'https://backend-maraxofficiel-fk4m.onrender.com/api/v1';
 }
 
 class _LocalHostWifi {
