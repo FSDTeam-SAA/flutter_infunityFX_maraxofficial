@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -15,11 +17,20 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   late Future<_HomeData> _homeFuture;
+  _HomeData? _lastHomeData;
+  Timer? _autoRefreshTimer;
+  bool _isBackgroundRefreshing = false;
 
   @override
   void initState() {
     super.initState();
-    _homeFuture = _loadHomeData();
+    _homeFuture = _loadHomeDataAndSchedule();
+  }
+
+  @override
+  void dispose() {
+    _autoRefreshTimer?.cancel();
+    super.dispose();
   }
 
   Future<_HomeData> _loadHomeData() async {
@@ -42,8 +53,45 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  Future<_HomeData> _loadHomeDataAndSchedule() async {
+    final data = await _loadHomeData();
+    _scheduleAutoRefresh(data.autoRefreshSeconds);
+    _lastHomeData = data;
+    return data;
+  }
+
+  void _scheduleAutoRefresh(int seconds) {
+    _autoRefreshTimer?.cancel();
+    final safeSeconds = seconds.clamp(30, 86400);
+    _autoRefreshTimer = Timer(Duration(seconds: safeSeconds), () {
+      if (!mounted) return;
+      unawaited(_runAutoRefresh());
+    });
+  }
+
+  Future<void> _runAutoRefresh() async {
+    if (_isBackgroundRefreshing) return;
+    _isBackgroundRefreshing = true;
+
+    try {
+      final data = await _loadHomeData();
+      if (!mounted) return;
+      _scheduleAutoRefresh(data.autoRefreshSeconds);
+      setState(() {
+        _lastHomeData = data;
+        _homeFuture = Future.value(data);
+      });
+    } catch (_) {
+      if (mounted) {
+        _scheduleAutoRefresh(_lastHomeData?.autoRefreshSeconds ?? 900);
+      }
+    } finally {
+      _isBackgroundRefreshing = false;
+    }
+  }
+
   Future<void> _refresh() async {
-    final nextFuture = _loadHomeData();
+    final nextFuture = _loadHomeDataAndSchedule();
     setState(() {
       _homeFuture = nextFuture;
     });
@@ -74,17 +122,19 @@ class _HomeScreenState extends State<HomeScreen> {
           child: FutureBuilder<_HomeData>(
             future: _homeFuture,
             builder: (context, snapshot) {
-              if (snapshot.connectionState != ConnectionState.done) {
+              final homeData = snapshot.data ?? _lastHomeData;
+
+              if (snapshot.connectionState != ConnectionState.done &&
+                  homeData == null) {
                 return const Center(
                   child: CircularProgressIndicator(color: Color(0xFF11B7FF)),
                 );
               }
 
-              if (snapshot.hasError || !snapshot.hasData) {
+              if (homeData == null) {
                 return _buildErrorState();
               }
 
-              final homeData = snapshot.data!;
               return RefreshIndicator(
                 color: const Color(0xFF11B7FF),
                 backgroundColor: const Color(0xFF0f3d76),
@@ -746,6 +796,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
 class _HomeData {
   final List<_MarketSignal> marketSignals;
+  final int autoRefreshSeconds;
   final int autoRefreshMinutes;
   final _ConnectedAccount connectedAccount;
   final _CommunityPerformance communityPerformance;
@@ -753,6 +804,7 @@ class _HomeData {
 
   const _HomeData({
     required this.marketSignals,
+    required this.autoRefreshSeconds,
     required this.autoRefreshMinutes,
     required this.connectedAccount,
     required this.communityPerformance,
@@ -779,6 +831,7 @@ class _HomeData {
 
     return _HomeData(
       marketSignals: signals,
+      autoRefreshSeconds: refreshSeconds.clamp(30, 86400),
       autoRefreshMinutes: (refreshSeconds / 60).round().clamp(1, 999),
       connectedAccount: _ConnectedAccount.fromJson(connectedAccount),
       communityPerformance: _CommunityPerformance.fromJson(community),
