@@ -4,16 +4,12 @@ class AppLogo extends StatelessWidget {
   final double height;
   final double width;
 
-  const AppLogo({
-    super.key,
-    this.height = 150,
-    this.width = 250,
-  });
+  const AppLogo({super.key, this.height = 150, this.width = 250});
 
   @override
   Widget build(BuildContext context) {
     return Image.asset(
-      'assets/logo/logo.png',
+      'assets/images/academy/logo/image 71.png',
       height: height,
       width: width,
       fit: BoxFit.contain,
@@ -21,17 +17,11 @@ class AppLogo extends StatelessWidget {
   }
 }
 
-
-
 class Habit extends StatelessWidget {
   final double height;
   final double width;
 
-  const Habit({
-    super.key,
-    this.height = 50,
-    this.width = 50,
-  });
+  const Habit({super.key, this.height = 50, this.width = 50});
 
   @override
   Widget build(BuildContext context) {

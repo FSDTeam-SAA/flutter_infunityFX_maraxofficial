@@ -349,20 +349,6 @@ class _AiChatbotScreenState extends State<AiChatbotScreen> {
     );
   }
 
-  void _startNewChat() {
-    if (_isSending) return;
-    _messageFocusNode.unfocus();
-    setState(() {
-      _currentChatId = null;
-      _messages = [];
-      _loadError = null;
-      _sendError = null;
-      _lastFailedMessage = null;
-      _lastFailedImagePath = null;
-      _pickedImage = null;
-    });
-  }
-
   Future<void> _pickImage(ImageSource source) async {
     if (_isSending || _isInitialLoading) return;
     final image = await _imagePicker.pickImage(
@@ -437,6 +423,8 @@ class _AiChatbotScreenState extends State<AiChatbotScreen> {
 
   Future<void> _openHistory() async {
     _messageFocusNode.unfocus();
+    await _refreshHistory();
+    if (!mounted) return;
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -478,7 +466,13 @@ class _AiChatbotScreenState extends State<AiChatbotScreen> {
             ),
           ),
         ),
-        _ProBadge(onTap: _openHistory, onLongPress: _startNewChat),
+        _HeaderIconButton(
+          icon: Icons.history_rounded,
+          tooltip: 'Chat history',
+          onTap: _openHistory,
+        ),
+        const SizedBox(width: 10),
+        const _ProBadge(),
       ],
     );
   }
@@ -528,7 +522,7 @@ class _AiChatbotScreenState extends State<AiChatbotScreen> {
     final children = <Widget>[
       const _WelcomeCard(),
       const SizedBox(height: 18),
-      _AssistantIdentity(onTap: _openHistory, onLongPress: _startNewChat),
+      const _AssistantIdentity(),
       const SizedBox(height: 14),
       _SuggestionPanel(
         suggestions: _quickSuggestions,
@@ -727,36 +721,110 @@ class _WelcomeCard extends StatelessWidget {
 }
 
 class _AssistantIdentity extends StatelessWidget {
-  final VoidCallback? onTap;
-  final VoidCallback? onLongPress;
-
-  const _AssistantIdentity({this.onTap, this.onLongPress});
+  const _AssistantIdentity();
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: onTap,
-      onLongPress: onLongPress,
-      child: Row(
-        children: [
-          const _BotMark(size: 44),
-          const SizedBox(width: 10),
-          Text(
-            'InfinityFX',
-            style: GoogleFonts.poppins(
-              color: Colors.white,
-              fontSize: 18,
-              fontWeight: FontWeight.w700,
-              shadows: [
-                Shadow(
-                  color: const Color(0xFF8DFEF5).withValues(alpha: 0.72),
-                  blurRadius: 12,
-                ),
-              ],
+    return Row(
+      children: [
+        const _BotMark(size: 44),
+        const SizedBox(width: 10),
+        Text(
+          'InfinityFX',
+          style: GoogleFonts.poppins(
+            color: Colors.white,
+            fontSize: 18,
+            fontWeight: FontWeight.w700,
+            shadows: [
+              Shadow(
+                color: const Color(0xFF8DFEF5).withValues(alpha: 0.72),
+                blurRadius: 12,
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _HeaderIconButton extends StatelessWidget {
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback onTap;
+
+  const _HeaderIconButton({
+    required this.icon,
+    required this.tooltip,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: tooltip,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(24),
+        child: Container(
+          width: 44,
+          height: 44,
+          decoration: BoxDecoration(
+            color: const Color(0xFF0f315b).withValues(alpha: 0.92),
+            shape: BoxShape.circle,
+            border: Border.all(
+              color: const Color(0xFF4a7ec5).withValues(alpha: 0.7),
             ),
           ),
-        ],
+          child: Icon(
+            icon,
+            color: Colors.white.withValues(alpha: 0.92),
+            size: 24,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ProBadge extends StatelessWidget {
+  const _ProBadge();
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: 'PRO',
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            colors: [Color(0xFF1c73c9), Color(0xFF0f3d76)],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+          borderRadius: BorderRadius.circular(28),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFF13BAFF).withValues(alpha: 0.24),
+              blurRadius: 16,
+              offset: const Offset(0, 7),
+            ),
+          ],
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.star, color: Colors.pinkAccent.shade100, size: 18),
+            const SizedBox(width: 6),
+            Text(
+              'PRO',
+              style: GoogleFonts.poppins(
+                color: Colors.white,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -1002,57 +1070,6 @@ class _BotMark extends StatelessWidget {
             blurRadius: 10,
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _ProBadge extends StatelessWidget {
-  final VoidCallback onTap;
-  final VoidCallback onLongPress;
-
-  const _ProBadge({required this.onTap, required this.onLongPress});
-
-  @override
-  Widget build(BuildContext context) {
-    return Tooltip(
-      message: 'Chat history',
-      child: InkWell(
-        onTap: onTap,
-        onLongPress: onLongPress,
-        borderRadius: BorderRadius.circular(28),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [Color(0xFF1c73c9), Color(0xFF0f3d76)],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-            borderRadius: BorderRadius.circular(28),
-            boxShadow: [
-              BoxShadow(
-                color: const Color(0xFF13BAFF).withValues(alpha: 0.24),
-                blurRadius: 16,
-                offset: const Offset(0, 7),
-              ),
-            ],
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.star, color: Colors.pinkAccent.shade100, size: 18),
-              const SizedBox(width: 6),
-              Text(
-                'PRO',
-                style: GoogleFonts.poppins(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }

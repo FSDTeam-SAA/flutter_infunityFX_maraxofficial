@@ -792,13 +792,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  void _onSettingTap(_SettingItem item) {
+  Future<void> _onSettingTap(_SettingItem item) async {
     switch (item.destination) {
       case _SettingsDestination.editProfile:
-        _pushScreen(const EditProfileScreen());
+        final updated = await _pushScreen<bool>(
+          EditProfileScreen(profile: _profile),
+        );
+        if (updated == true) {
+          _fetchProfile();
+        }
         break;
       case _SettingsDestination.changePassword:
-        _pushScreen(const ChangePasswordScreen());
+        await _pushScreen(const ChangePasswordScreen());
         break;
       case _SettingsDestination.privacyPolicy:
         _pushScreen(const PrivacyPolicyScreen());

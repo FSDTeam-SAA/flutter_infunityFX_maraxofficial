@@ -1,9 +1,11 @@
+// ignore_for_file: unused_element, unused_field
+
 import 'package:flutter/foundation.dart';
 
 base class ApiEndpoints {
   static const String socketUrl = _LocalHostWifi.socketUrl;
 
-  static const String baseUrl = _RemoteServer.baseUrl;
+  static const String baseUrl = _LocalHostWifi.baseUrl;
 
   /// ### post
   static const String login = _Auth.login;
@@ -75,6 +77,9 @@ base class ApiEndpoints {
   /// ### put
   static const String uploadProfileAvatar = _User.uploadProfileAvatar;
 
+  /// ### put
+  static const String updateUserPassword = _User.updatePassword;
+
   /// ### get
   static const String history = _User.history;
 
@@ -94,6 +99,55 @@ base class ApiEndpoints {
 
   /// ### get
   static String mtSummary(String accountId) => _Mt.summary(accountId);
+
+  // ---------------------- MARKET / HOME -----------------------------
+  /// ### get
+  static const String marketInsights = _Market.insights;
+
+  /// ### get
+  static const String marketConnectedAccount = _Market.connectedAccount;
+
+  /// ### get
+  static const String marketCommunityPerformance = _Market.communityPerformance;
+
+  /// ### get
+  static const String marketRobots = _Market.robots;
+
+  /// ### get
+  static const String marketChannels = _Market.channels;
+
+  // ---------------------- ACADEMY -----------------------------
+  /// ### get
+  static const String academyCourses = _Academy.courses;
+
+  /// ### get
+  static String academyCourseById(String id) => _Academy.courseById(id);
+
+  /// ### post
+  static String buyAcademyCourse(String id) => _Academy.buyCourse(id);
+
+  /// ### patch
+  static String updateAcademyCourseProgress(String id) =>
+      _Academy.updateProgress(id);
+
+  /// ### get
+  static const String academyMyCourses = _Academy.myCourses;
+
+  /// ### get
+  static const String academyLeaderboard = _Academy.leaderboard;
+
+  /// ### get
+  static const String academyBadges = _Academy.badges;
+
+  // ---------------------- MARKET ANALYSIS -----------------------------
+  /// ### get
+  static const String analysisNewsFeed = _Analysis.newsFeed;
+
+  /// ### get
+  static const String analysisEconomicCalendar = _Analysis.economicCalendar;
+
+  /// ### get
+  static const String analysisWeeklySummary = _Analysis.weeklySummary;
 
   // ---------------------- AI CHAT -----------------------------
   /// ### get
@@ -185,7 +239,7 @@ class _RemoteServer {
 
 class _LocalHostWifi {
   static const String socketUrl = 'http://localhost:5000';
-  static const String baseUrl = 'http://10.10.5.19:5000/api/v1';
+  static const String baseUrl = 'http://10.10.26.112:5000/api/v1';
 }
 
 class _Auth {
@@ -256,8 +310,9 @@ class _User {
   static String getuserbyId(String id) => '$_userRoute/single-user/$id';
   static const String getCurrentProfile = '$_userRoute/profile';
 
-  static const String editProfile = '$_userRoute/update-profile';
-  static const String uploadProfileAvatar = '$_userRoute/upload-avatar';
+  static const String editProfile = '$_userRoute/profile';
+  static const String uploadProfileAvatar = '$_userRoute/profile';
+  static const String updatePassword = '$_userRoute/password';
   static const String history = '$_userRoute/history';
   static const String allUser = '$_userRoute/all-user';
   static const String setVisibility = '$_userRoute/visibility';
@@ -270,6 +325,37 @@ class _Mt {
   static const String connect = '$_mtRoute/connect';
   static const String list = '$_mtRoute/list';
   static String summary(String accountId) => '$_mtRoute/summary/$accountId';
+}
+
+// ---------------------- MARKET / HOME -----------------------------
+class _Market {
+  static const String _marketRoute = '${ApiEndpoints.baseUrl}/market';
+  static const String insights = '$_marketRoute/insights';
+  static const String connectedAccount = '$_marketRoute/connected-account';
+  static const String communityPerformance =
+      '$_marketRoute/community-performance';
+  static const String robots = '$_marketRoute/robots';
+  static const String channels = '$_marketRoute/channels';
+}
+
+// ---------------------- ACADEMY -----------------------------
+class _Academy {
+  static const String _academyRoute = '${ApiEndpoints.baseUrl}/academy';
+  static const String courses = '$_academyRoute/courses';
+  static String courseById(String id) => '$courses/$id';
+  static String buyCourse(String id) => '$courses/$id/buy';
+  static String updateProgress(String id) => '$courses/$id/progress';
+  static const String myCourses = '$_academyRoute/my-courses';
+  static const String leaderboard = '$_academyRoute/leaderboard';
+  static const String badges = '$_academyRoute/badges';
+}
+
+// ---------------------- MARKET ANALYSIS -----------------------------
+class _Analysis {
+  static const String _analysisRoute = '${ApiEndpoints.baseUrl}/analysis';
+  static const String newsFeed = '$_analysisRoute/news-feed';
+  static const String economicCalendar = '$_analysisRoute/economic-calendar';
+  static const String weeklySummary = '$_analysisRoute/weekly-summary';
 }
 
 // ---------------------- AI CHAT -----------------------------

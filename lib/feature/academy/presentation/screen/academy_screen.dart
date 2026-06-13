@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:ifinityfx_maraxofficiel/core/constants/api_endpoints.dart';
+import 'package:ifinityfx_maraxofficiel/core/services/app_pigeon/app_pigeon.dart';
 
 class AcademyScreen extends StatefulWidget {
   const AcademyScreen({super.key});
@@ -9,93 +12,66 @@ class AcademyScreen extends StatefulWidget {
 }
 
 class _AcademyScreenState extends State<AcademyScreen> {
-  final List<_Course> _courses = const [
-    _Course(
-      title: 'Trading Fundamentals',
-      progress: 0.72,
-      lessons: 10,
-      duration: '2h 15m',
-      status: CourseStatus.completed,
-    ),
-    _Course(
-      title: 'Trading Fundamentals',
-      progress: 0.58,
-      lessons: 10,
-      duration: '2h 15m',
-      status: CourseStatus.inProgress,
-    ),
-    _Course(
-      title: 'Trading Fundamentals',
-      progress: 0.44,
-      lessons: 10,
-      duration: '2h 15m',
-      status: CourseStatus.inProgress,
-    ),
-    _Course(
-      title: 'Trading Fundamentals',
-      progress: 0.32,
-      lessons: 10,
-      duration: '2h 15m',
-      status: CourseStatus.locked,
-    ),
-  ];
-
-  final List<_LeaderboardEntry> _leaderboard = const [
-    _LeaderboardEntry(
-      name: 'Alex M.',
-      score: 0.95,
-      asset: 'assets/images/academy/ranks/Frame.png',
-    ),
-    _LeaderboardEntry(
-      name: 'Alex M.',
-      score: 0.93,
-      asset: 'assets/images/academy/ranks/Frame (1).png',
-    ),
-    _LeaderboardEntry(
-      name: 'Alex M.',
-      score: 0.92,
-      asset: 'assets/images/academy/ranks/Frame (1).png',
-    ),
-    _LeaderboardEntry(
-      name: '#4 You',
-      score: 0.95,
-      asset: 'assets/images/academy/ranks/blue.png',
-    ),
-  ];
-
-  final List<_BadgeInfo> _badges = const [
-    _BadgeInfo(
-      label: 'Beginner Complete',
-      asset: 'assets/images/academy/badges/🎓.png',
-      backgroundColor: Color(0xFFF19C34),
-      highlighted: true,
-    ),
-    _BadgeInfo(
-      label: 'Knowledge Seeker',
-      asset: 'assets/images/academy/badges/📚.png',
-      backgroundColor: Color(0xFF3e5f87),
-    ),
-    _BadgeInfo(
-      label: 'Expert Trader',
-      asset: 'assets/images/academy/badges/⭐.png',
-      backgroundColor: Color(0xFF3e5f87),
-    ),
-    _BadgeInfo(
-      label: 'Master Trader',
-      asset: 'assets/images/academy/badges/👑.png',
-      backgroundColor: Color(0xFF3e5f87),
-    ),
-  ];
-
-  final List<_QuickAction> _quickActions = const [
-    _QuickAction(icon: Icons.home_filled, label: 'Home'),
-    _QuickAction(icon: Icons.search, label: 'Discover'),
-    _QuickAction(icon: Icons.notes_rounded, label: 'Feed', highlight: true),
-    _QuickAction(icon: Icons.grid_view_rounded, label: 'Library'),
-    _QuickAction(icon: Icons.insights_rounded, label: 'Stats'),
-  ];
-
+  late Future<_AcademyData> _academyFuture;
   int _activeTab = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _academyFuture = _loadAcademyData();
+  }
+
+  Future<_AcademyData> _loadAcademyData() async {
+    final appPigeon = Get.find<AppPigeon>();
+    final responses = await Future.wait([
+      appPigeon.get(ApiEndpoints.academyCourses, query: {'limit': 50}),
+      appPigeon.get(ApiEndpoints.academyMyCourses),
+      appPigeon.get(ApiEndpoints.academyLeaderboard),
+      appPigeon.get(ApiEndpoints.academyBadges),
+      appPigeon.get(
+        ApiEndpoints.analysisEconomicCalendar,
+        query: {'country': 'US', 'limit': 5},
+      ),
+    ]);
+
+    return _AcademyData.fromResponses(
+      coursesPayload: _readDataMap(responses[0].data),
+      myCoursesPayload: _readDataList(responses[1].data),
+      leaderboardPayload: _readDataList(responses[2].data),
+      badgesPayload: _readDataList(responses[3].data),
+      calendarPayload: _readNestedItems(responses[4].data),
+    );
+  }
+
+  Future<void> _refresh() async {
+    final nextFuture = _loadAcademyData();
+    setState(() {
+      _academyFuture = nextFuture;
+    });
+    try {
+      await nextFuture;
+    } catch (_) {
+      // FutureBuilder owns the visible error state.
+    }
+  }
+
+  Future<void> _buyCourse(_Course course) async {
+    try {
+      await Get.find<AppPigeon>().post(
+        ApiEndpoints.buyAcademyCourse(course.id),
+      );
+      await _refresh();
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Course unlocked')));
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not unlock this course')),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -113,74 +89,110 @@ class _AcademyScreenState extends State<AcademyScreen> {
           ),
         ),
         child: SafeArea(
-          child: Stack(
-            children: [
-              Positioned(
-                top: -120,
-                right: -80,
-                child: _blurredBlob(
-                  180,
-                  Colors.lightBlueAccent.withOpacity(0.08),
+          child: FutureBuilder<_AcademyData>(
+            future: _academyFuture,
+            builder: (context, snapshot) {
+              if (snapshot.connectionState != ConnectionState.done) {
+                return const Center(
+                  child: CircularProgressIndicator(color: Color(0xFF11B7FF)),
+                );
+              }
+
+              if (snapshot.hasError || !snapshot.hasData) {
+                return _errorState();
+              }
+
+              final academyData = snapshot.data!;
+              return RefreshIndicator(
+                color: const Color(0xFF11B7FF),
+                backgroundColor: const Color(0xFF0f3d76),
+                onRefresh: _refresh,
+                child: SingleChildScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: EdgeInsets.fromLTRB(
+                    horizontalPadding,
+                    18,
+                    horizontalPadding,
+                    140 + bottomPadding,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const SizedBox(height: 6),
+                      _buildHeader(),
+                      const SizedBox(height: 14),
+                      _tabs(),
+                      const SizedBox(height: 16),
+                      _tabContent(academyData),
+                      const SizedBox(height: 16),
+                      _progressCard(academyData.progressPercent),
+                      const SizedBox(height: 14),
+                      ..._courseCards(academyData.courses),
+                      const SizedBox(height: 10),
+                      _sectionTitle('Monthly Leaderboard'),
+                      const SizedBox(height: 12),
+                      _leaderboardCard(academyData.leaderboard),
+                      const SizedBox(height: 16),
+                      _sectionTitle('Your Badges'),
+                      const SizedBox(height: 12),
+                      _badgesRow(academyData.badges),
+                    ],
+                  ),
                 ),
-              ),
-              Positioned(
-                bottom: 80,
-                left: -60,
-                child: _blurredBlob(
-                  180,
-                  Colors.deepPurpleAccent.withOpacity(0.08),
-                ),
-              ),
-              SingleChildScrollView(
-                padding: EdgeInsets.fromLTRB(
-                  horizontalPadding,
-                  18,
-                  horizontalPadding,
-                  140 + bottomPadding,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const SizedBox(height: 6),
-                    _buildHeader(),
-                    const SizedBox(height: 14),
-                    _tabs(),
-                    const SizedBox(height: 16),
-                    _progressCard(),
-                    const SizedBox(height: 14),
-                    ..._courses.map(
-                      (course) => Padding(
-                        padding: const EdgeInsets.only(bottom: 12),
-                        child: _courseCard(course),
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    Text(
-                      'Monthly Leaderboard',
-                      style: GoogleFonts.poppins(
-                        color: Colors.white,
-                        fontSize: 20,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    _leaderboardCard(),
-                    const SizedBox(height: 16),
-                    Text(
-                      'Your Badges',
-                      style: GoogleFonts.poppins(
-                        color: Colors.white,
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    _badgesRow(),
-                  ],
-                ),
-              ),
-            ],
+              );
+            },
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _errorState() {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(
+              Icons.school_outlined,
+              color: Color(0xFF7FE6FF),
+              size: 44,
+            ),
+            const SizedBox(height: 14),
+            Text(
+              'Academy data could not load',
+              textAlign: TextAlign.center,
+              style: GoogleFonts.poppins(
+                color: Colors.white,
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Check the backend connection and try again.',
+              textAlign: TextAlign.center,
+              style: GoogleFonts.poppins(
+                color: Colors.white.withValues(alpha: 0.72),
+                fontSize: 13.5,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+            const SizedBox(height: 18),
+            ElevatedButton(
+              onPressed: () {
+                setState(() {
+                  _academyFuture = _loadAcademyData();
+                });
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF1c73c9),
+                foregroundColor: Colors.white,
+              ),
+              child: const Text('Retry'),
+            ),
+          ],
         ),
       ),
     );
@@ -198,12 +210,14 @@ class _AcademyScreenState extends State<AcademyScreen> {
           ),
         ),
         const SizedBox(width: 6),
-        Text(
-          'Trading Academy',
-          style: GoogleFonts.poppins(
-            color: Colors.white,
-            fontSize: 26,
-            fontWeight: FontWeight.w700,
+        Expanded(
+          child: Text(
+            'Trading Academy',
+            style: GoogleFonts.poppins(
+              color: Colors.white,
+              fontSize: 26,
+              fontWeight: FontWeight.w700,
+            ),
           ),
         ),
       ],
@@ -212,11 +226,10 @@ class _AcademyScreenState extends State<AcademyScreen> {
 
   Widget _tabs() {
     final List<String> tabs = ['News Feed', 'Economic Calendar'];
-    final List<Widget> children = [];
-    for (int index = 0; index < tabs.length; index++) {
-      final bool selected = _activeTab == index;
-      children.add(
-        Expanded(
+    return Row(
+      children: List.generate(tabs.length, (index) {
+        final bool selected = _activeTab == index;
+        return Expanded(
           child: GestureDetector(
             onTap: () => setState(() => _activeTab = index),
             child: AnimatedContainer(
@@ -238,7 +251,7 @@ class _AcademyScreenState extends State<AcademyScreen> {
                 borderRadius: BorderRadius.circular(28),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.25),
+                    color: Colors.black.withValues(alpha: 0.25),
                     blurRadius: 16,
                     offset: const Offset(0, 10),
                   ),
@@ -256,13 +269,152 @@ class _AcademyScreenState extends State<AcademyScreen> {
               ),
             ),
           ),
-        ),
-      );
-    }
-    return Row(children: children);
+        );
+      }),
+    );
   }
 
-  Widget _progressCard() {
+  Widget _sectionTitle(String title) {
+    return Text(
+      title,
+      style: GoogleFonts.poppins(
+        color: Colors.white,
+        fontSize: 20,
+        fontWeight: FontWeight.w700,
+      ),
+    );
+  }
+
+  Widget _tabContent(_AcademyData academyData) {
+    if (_activeTab == 1) {
+      return _economicCalendarCard(academyData.calendarEvents);
+    }
+
+    return _emptyCard(
+      'News Feed is available from the market analysis API. Select Economic Calendar to view upcoming events.',
+    );
+  }
+
+  Widget _economicCalendarCard(List<_CalendarEvent> events) {
+    if (events.isEmpty) {
+      return _emptyCard('No economic calendar events available yet.');
+    }
+
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.04),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.16),
+            blurRadius: 14,
+            offset: const Offset(0, 10),
+          ),
+        ],
+      ),
+      child: Column(
+        children: List.generate(events.length, (index) {
+          final event = events[index];
+          return Container(
+            margin: EdgeInsets.only(
+              bottom: index == events.length - 1 ? 0 : 10,
+            ),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [Color(0xFF113c6a), Color(0xFF0c2a4f)],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  width: 52,
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  decoration: BoxDecoration(
+                    color: _impactColor(event.impact).withValues(alpha: 0.18),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Column(
+                    children: [
+                      Text(
+                        event.time,
+                        style: GoogleFonts.poppins(
+                          color: Colors.white,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        event.country,
+                        style: GoogleFonts.poppins(
+                          color: Colors.white.withValues(alpha: 0.72),
+                          fontSize: 10,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        event.event,
+                        style: GoogleFonts.poppins(
+                          color: Colors.white,
+                          fontSize: 14.5,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 5),
+                      Text(
+                        '${event.date} - Forecast: ${event.forecast}',
+                        style: GoogleFonts.poppins(
+                          color: Colors.white.withValues(alpha: 0.72),
+                          fontSize: 12,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                      const SizedBox(height: 5),
+                      Text(
+                        'Previous: ${event.previous}',
+                        style: GoogleFonts.poppins(
+                          color: Colors.white.withValues(alpha: 0.62),
+                          fontSize: 12,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                _pill(
+                  label: event.impact,
+                  colors: [
+                    _impactColor(event.impact),
+                    _impactColor(event.impact).withValues(alpha: 0.58),
+                  ],
+                ),
+              ],
+            ),
+          );
+        }),
+      ),
+    );
+  }
+
+  Widget _progressCard(double progressPercent) {
+    final progress = (progressPercent / 100).clamp(0.0, 1.0);
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -274,7 +426,7 @@ class _AcademyScreenState extends State<AcademyScreen> {
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.25),
+            color: Colors.black.withValues(alpha: 0.25),
             blurRadius: 16,
             offset: const Offset(0, 12),
           ),
@@ -288,7 +440,7 @@ class _AcademyScreenState extends State<AcademyScreen> {
               Text(
                 'Your Progress',
                 style: GoogleFonts.poppins(
-                  color: Colors.white.withOpacity(0.9),
+                  color: Colors.white.withValues(alpha: 0.9),
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
                 ),
@@ -299,7 +451,7 @@ class _AcademyScreenState extends State<AcademyScreen> {
           ),
           const SizedBox(height: 8),
           Text(
-            '65%',
+            '${progressPercent.round()}%',
             style: GoogleFonts.poppins(
               color: Colors.white,
               fontSize: 34,
@@ -308,14 +460,16 @@ class _AcademyScreenState extends State<AcademyScreen> {
           ),
           const SizedBox(height: 8),
           _progressBar(
-            value: 0.65,
-            backgroundColor: Colors.white.withOpacity(0.2),
+            value: progress,
+            backgroundColor: Colors.white.withValues(alpha: 0.2),
           ),
           const SizedBox(height: 8),
           Text(
-            'Keep going! You are doing great 🎯',
+            progressPercent <= 0
+                ? 'Start your first course today'
+                : 'Keep going. You are doing great.',
             style: GoogleFonts.poppins(
-              color: Colors.white.withOpacity(0.95),
+              color: Colors.white.withValues(alpha: 0.95),
               fontSize: 14,
               fontWeight: FontWeight.w500,
             ),
@@ -325,10 +479,24 @@ class _AcademyScreenState extends State<AcademyScreen> {
     );
   }
 
+  List<Widget> _courseCards(List<_Course> courses) {
+    if (courses.isEmpty) {
+      return [_emptyCard('No academy courses available yet.')];
+    }
+
+    return courses
+        .map(
+          (course) => Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: _courseCard(course),
+          ),
+        )
+        .toList();
+  }
+
   Widget _courseCard(_Course course) {
     final bool locked = course.status == CourseStatus.locked;
     final bool completed = course.status == CourseStatus.completed;
-    final bool showCheck = completed;
     final IconData actionIcon = locked
         ? Icons.lock_outline
         : Icons.play_circle_outline;
@@ -345,10 +513,10 @@ class _AcademyScreenState extends State<AcademyScreen> {
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white.withOpacity(0.08)),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.18),
+            color: Colors.black.withValues(alpha: 0.18),
             blurRadius: 12,
             offset: const Offset(0, 8),
           ),
@@ -360,14 +528,14 @@ class _AcademyScreenState extends State<AcademyScreen> {
           Row(
             children: [
               _pill(
-                label: 'PRO',
+                label: course.isPro ? 'PRO' : 'FREE',
                 colors: completed
                     ? const [Color(0xFF6e8c74), Color(0xFF3f5144)]
                     : locked
                     ? const [Color(0xFF7f2d2c), Color(0xFF511b1a)]
                     : const [Color(0xFF7f5f39), Color(0xFF4d3b24)],
               ),
-              if (showCheck) ...[
+              if (completed) ...[
                 const SizedBox(width: 12),
                 const Icon(
                   Icons.check_circle,
@@ -379,7 +547,7 @@ class _AcademyScreenState extends State<AcademyScreen> {
               _circleButton(
                 icon: actionIcon,
                 size: 40,
-                onTap: () {},
+                onTap: locked ? () => _buyCourse(course) : () {},
                 iconColor: locked ? Colors.white : const Color(0xFFF6C63B),
                 gradient: locked
                     ? const LinearGradient(
@@ -407,13 +575,13 @@ class _AcademyScreenState extends State<AcademyScreen> {
           const SizedBox(height: 12),
           _progressBar(
             value: locked ? course.progress * 0.6 : course.progress,
-            backgroundColor: Colors.white.withOpacity(0.16),
+            backgroundColor: Colors.white.withValues(alpha: 0.16),
           ),
           const SizedBox(height: 8),
           Text(
-            '${course.lessons} lessons • ${course.duration}',
+            '${course.lessons} lessons - ${course.duration}',
             style: GoogleFonts.poppins(
-              color: Colors.white.withOpacity(0.75),
+              color: Colors.white.withValues(alpha: 0.75),
               fontSize: 13,
               fontWeight: FontWeight.w500,
             ),
@@ -423,24 +591,28 @@ class _AcademyScreenState extends State<AcademyScreen> {
     );
   }
 
-  Widget _leaderboardCard() {
+  Widget _leaderboardCard(List<_LeaderboardEntry> leaderboard) {
+    if (leaderboard.isEmpty) {
+      return _emptyCard('No leaderboard data yet.');
+    }
+
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.04),
+        color: Colors.white.withValues(alpha: 0.04),
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: Colors.white.withOpacity(0.1)),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.16),
+            color: Colors.black.withValues(alpha: 0.16),
             blurRadius: 14,
             offset: const Offset(0, 10),
           ),
         ],
       ),
       child: Column(
-        children: List.generate(_leaderboard.length, (index) {
-          final _LeaderboardEntry entry = _leaderboard[index];
+        children: List.generate(leaderboard.length, (index) {
+          final entry = leaderboard[index];
           final Color iconColor = switch (index) {
             0 => const Color(0xFFf5c546),
             1 => const Color(0xFFf1736a),
@@ -448,7 +620,7 @@ class _AcademyScreenState extends State<AcademyScreen> {
           };
           return Container(
             margin: EdgeInsets.only(
-              bottom: index == _leaderboard.length - 1 ? 0 : 10,
+              bottom: index == leaderboard.length - 1 ? 0 : 10,
             ),
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
             decoration: BoxDecoration(
@@ -458,7 +630,7 @@ class _AcademyScreenState extends State<AcademyScreen> {
                 end: Alignment.bottomRight,
               ),
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: Colors.white.withOpacity(0.08)),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
             ),
             child: Row(
               children: [
@@ -467,19 +639,19 @@ class _AcademyScreenState extends State<AcademyScreen> {
                   height: 34,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: Colors.white.withOpacity(0.08),
+                    color: Colors.white.withValues(alpha: 0.08),
                   ),
                   padding: const EdgeInsets.all(6),
                   child: Image.asset(
                     entry.asset,
                     fit: BoxFit.contain,
-                    errorBuilder: (_, __, ___) => Container(
+                    errorBuilder: (_, _, _) => Container(
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         gradient: LinearGradient(
                           colors: [
-                            iconColor.withOpacity(0.9),
-                            iconColor.withOpacity(0.6),
+                            iconColor.withValues(alpha: 0.9),
+                            iconColor.withValues(alpha: 0.6),
                           ],
                         ),
                       ),
@@ -498,7 +670,7 @@ class _AcademyScreenState extends State<AcademyScreen> {
                   ),
                 ),
                 Text(
-                  '${(entry.score * 100).round()}%',
+                  '${entry.score.round()}%',
                   style: GoogleFonts.poppins(
                     color: Colors.white,
                     fontSize: 15,
@@ -513,34 +685,38 @@ class _AcademyScreenState extends State<AcademyScreen> {
     );
   }
 
-  Widget _badgesRow() {
+  Widget _badgesRow(List<_BadgeInfo> badges) {
+    if (badges.isEmpty) {
+      return _emptyCard('No badges unlocked yet.');
+    }
+
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Row(
-        children: _badges
+        children: badges
             .map(
               (badge) => Container(
                 width: 120,
                 margin: const EdgeInsets.only(right: 10),
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  gradient: badge.highlighted
+                  gradient: badge.unlocked
                       ? const LinearGradient(
                           colors: [Color(0xFFEBAF09), Color(0xFFF87915)],
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
                         )
                       : null,
-                  color: badge.highlighted
+                  color: badge.unlocked
                       ? null
-                      : (badge.backgroundColor ?? Colors.white).withOpacity(
-                          0.18,
-                        ),
+                      : const Color(0xFF3e5f87).withValues(alpha: 0.18),
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Colors.white.withOpacity(0.06)),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.06),
+                  ),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.16),
+                      color: Colors.black.withValues(alpha: 0.16),
                       blurRadius: 12,
                       offset: const Offset(0, 8),
                     ),
@@ -555,11 +731,11 @@ class _AcademyScreenState extends State<AcademyScreen> {
                       width: 36,
                       height: 36,
                       fit: BoxFit.contain,
-                      errorBuilder: (_, __, ___) => Container(
+                      errorBuilder: (_, _, _) => Container(
                         width: 26,
                         height: 26,
                         decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.2),
+                          color: Colors.white.withValues(alpha: 0.2),
                           shape: BoxShape.circle,
                         ),
                       ),
@@ -568,7 +744,7 @@ class _AcademyScreenState extends State<AcademyScreen> {
                     Text(
                       badge.label,
                       style: GoogleFonts.poppins(
-                        color: badge.textColor ?? Colors.white,
+                        color: Colors.white,
                         fontSize: 15,
                         fontWeight: FontWeight.w600,
                       ),
@@ -580,6 +756,26 @@ class _AcademyScreenState extends State<AcademyScreen> {
               ),
             )
             .toList(),
+      ),
+    );
+  }
+
+  Widget _emptyCard(String message) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.04),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+      ),
+      child: Text(
+        message,
+        style: GoogleFonts.poppins(
+          color: Colors.white.withValues(alpha: 0.72),
+          fontSize: 14,
+          fontWeight: FontWeight.w500,
+        ),
       ),
     );
   }
@@ -616,7 +812,16 @@ class _AcademyScreenState extends State<AcademyScreen> {
   }) {
     return GestureDetector(
       onTap: onTap,
-      child: Icon(icon, color: Colors.blue, size: size * 1),
+      child: Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: color,
+          gradient: gradient,
+        ),
+        child: Icon(icon, color: iconColor ?? Colors.white, size: size * 0.72),
+      ),
     );
   }
 
@@ -650,37 +855,128 @@ class _AcademyScreenState extends State<AcademyScreen> {
     );
   }
 
-  Widget _blurredBlob(double size, Color color) {
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: color,
-        boxShadow: [BoxShadow(color: color, blurRadius: 80, spreadRadius: 40)],
-      ),
-    );
-  }
-
   double _clamp(double value, double min, double max) {
     return value.clamp(min, max).toDouble();
   }
 }
 
+class _AcademyData {
+  final List<_Course> courses;
+  final List<_LeaderboardEntry> leaderboard;
+  final List<_BadgeInfo> badges;
+  final List<_CalendarEvent> calendarEvents;
+  final double progressPercent;
+
+  const _AcademyData({
+    required this.courses,
+    required this.leaderboard,
+    required this.badges,
+    required this.calendarEvents,
+    required this.progressPercent,
+  });
+
+  factory _AcademyData.fromResponses({
+    required Map<String, dynamic> coursesPayload,
+    required List<dynamic> myCoursesPayload,
+    required List<dynamic> leaderboardPayload,
+    required List<dynamic> badgesPayload,
+    required List<dynamic> calendarPayload,
+  }) {
+    final rawCourses = coursesPayload['courses'];
+    final courses = rawCourses is List
+        ? rawCourses
+              .whereType<Map>()
+              .map((item) => _Course.fromJson(Map<String, dynamic>.from(item)))
+              .toList()
+        : <_Course>[];
+
+    final enrolledProgress = myCoursesPayload
+        .whereType<Map>()
+        .map((item) {
+          final map = Map<String, dynamic>.from(item);
+          final enrollment = map['enrollment'];
+          if (enrollment is Map) {
+            return _readDouble(enrollment['progressPercent']) ?? 0;
+          }
+          return 0.0;
+        })
+        .where((value) => value > 0)
+        .toList();
+
+    final visibleProgress = enrolledProgress.isNotEmpty
+        ? enrolledProgress.reduce((a, b) => a + b) / enrolledProgress.length
+        : _averageCourseProgress(courses);
+
+    return _AcademyData(
+      courses: courses,
+      leaderboard: leaderboardPayload
+          .whereType<Map>()
+          .map(
+            (item) =>
+                _LeaderboardEntry.fromJson(Map<String, dynamic>.from(item)),
+          )
+          .toList(),
+      badges: badgesPayload
+          .whereType<Map>()
+          .map((item) => _BadgeInfo.fromJson(Map<String, dynamic>.from(item)))
+          .toList(),
+      calendarEvents: calendarPayload
+          .whereType<Map>()
+          .map(
+            (item) => _CalendarEvent.fromJson(Map<String, dynamic>.from(item)),
+          )
+          .toList(),
+      progressPercent: visibleProgress.clamp(0, 100),
+    );
+  }
+}
+
 class _Course {
+  final String id;
   final String title;
   final double progress;
   final int lessons;
   final String duration;
   final CourseStatus status;
+  final bool isPro;
 
   const _Course({
+    required this.id,
     required this.title,
     required this.progress,
     required this.lessons,
     required this.duration,
     required this.status,
+    required this.isPro,
   });
+
+  factory _Course.fromJson(Map<String, dynamic> json) {
+    final enrollment = json['enrollment'] is Map
+        ? Map<String, dynamic>.from(json['enrollment'] as Map)
+        : null;
+    final progressPercent = _readDouble(enrollment?['progressPercent']) ?? 0;
+    final enrollmentStatus = _readString(enrollment?['status'], fallback: '');
+    final isPro =
+        json['isPro'] == true || (_readDouble(json['price']) ?? 0) > 0;
+    final hasEnrollment = enrollment != null;
+
+    final status = enrollmentStatus == 'completed' || progressPercent >= 100
+        ? CourseStatus.completed
+        : isPro && !hasEnrollment
+        ? CourseStatus.locked
+        : CourseStatus.inProgress;
+
+    return _Course(
+      id: _readString(json['_id'] ?? json['id'], fallback: ''),
+      title: _readString(json['title'], fallback: 'Academy Course'),
+      progress: (progressPercent / 100).clamp(0.0, 1.0),
+      lessons:
+          _readInt(json['lessonsCount']) ?? _readLessonsCount(json['lessons']),
+      duration: _readString(json['durationLabel'], fallback: '0h 0m'),
+      status: status,
+      isPro: isPro,
+    );
+  }
 }
 
 enum CourseStatus { completed, inProgress, locked }
@@ -689,38 +985,170 @@ class _LeaderboardEntry {
   final String name;
   final double score;
   final String asset;
+
   const _LeaderboardEntry({
     required this.name,
     required this.score,
     required this.asset,
   });
+
+  factory _LeaderboardEntry.fromJson(Map<String, dynamic> json) {
+    return _LeaderboardEntry(
+      name: _readString(json['name'], fallback: 'Trader'),
+      score: _readDouble(json['score']) ?? 0,
+      asset: _rankAsset(_readInt(json['completedCourses']) ?? 0),
+    );
+  }
 }
 
 class _BadgeInfo {
   final String label;
   final String asset;
-  final Color? textColor;
-  final Color? pillColor;
-  final Color? backgroundColor;
-  final bool highlighted;
+  final bool unlocked;
 
   const _BadgeInfo({
     required this.label,
     required this.asset,
-    this.textColor,
-    this.pillColor,
-    this.backgroundColor,
-    this.highlighted = false,
+    required this.unlocked,
   });
+
+  factory _BadgeInfo.fromJson(Map<String, dynamic> json) {
+    final key = _readString(json['key'], fallback: '');
+    return _BadgeInfo(
+      label: _readString(json['title'], fallback: 'Academy Badge'),
+      asset: _badgeAsset(key),
+      unlocked: json['unlocked'] == true,
+    );
+  }
 }
 
-class _QuickAction {
-  final IconData icon;
-  final String label;
-  final bool highlight;
-  const _QuickAction({
-    required this.icon,
-    required this.label,
-    this.highlight = false,
+class _CalendarEvent {
+  final String date;
+  final String time;
+  final String country;
+  final String event;
+  final String impact;
+  final String forecast;
+  final String previous;
+
+  const _CalendarEvent({
+    required this.date,
+    required this.time,
+    required this.country,
+    required this.event,
+    required this.impact,
+    required this.forecast,
+    required this.previous,
   });
+
+  factory _CalendarEvent.fromJson(Map<String, dynamic> json) {
+    return _CalendarEvent(
+      date: _readString(json['date'], fallback: 'Today'),
+      time: _readString(json['time'], fallback: '--:--'),
+      country: _readString(json['country'], fallback: 'US'),
+      event: _readString(json['event'], fallback: 'Market Event'),
+      impact: _readString(json['impact'], fallback: 'Medium'),
+      forecast: _readString(json['forecast'], fallback: 'N/A'),
+      previous: _readString(json['previous'], fallback: 'N/A'),
+    );
+  }
+}
+
+Map<String, dynamic> _readDataMap(dynamic responseData) {
+  if (responseData is Map) {
+    final map = Map<String, dynamic>.from(responseData);
+    final data = map['data'];
+    if (data is Map) {
+      return Map<String, dynamic>.from(data);
+    }
+    return map;
+  }
+  return <String, dynamic>{};
+}
+
+List<dynamic> _readDataList(dynamic responseData) {
+  if (responseData is Map) {
+    final data = responseData['data'];
+    if (data is List) {
+      return data;
+    }
+  }
+  if (responseData is List) {
+    return responseData;
+  }
+  return <dynamic>[];
+}
+
+List<dynamic> _readNestedItems(dynamic responseData) {
+  final data = _readDataMap(responseData);
+  final items = data['items'];
+  if (items is List) {
+    return items;
+  }
+  return <dynamic>[];
+}
+
+String _readString(dynamic value, {required String fallback}) {
+  final text = value?.toString().trim();
+  return text == null || text.isEmpty ? fallback : text;
+}
+
+int? _readInt(dynamic value) {
+  if (value is int) {
+    return value;
+  }
+  if (value is num) {
+    return value.round();
+  }
+  return int.tryParse(value?.toString() ?? '');
+}
+
+double? _readDouble(dynamic value) {
+  if (value is num) {
+    return value.toDouble();
+  }
+  return double.tryParse(value?.toString().replaceAll(',', '') ?? '');
+}
+
+int _readLessonsCount(dynamic lessons) {
+  if (lessons is List) {
+    return lessons.length;
+  }
+  return 0;
+}
+
+double _averageCourseProgress(List<_Course> courses) {
+  if (courses.isEmpty) {
+    return 0;
+  }
+  final total = courses.fold<double>(0, (sum, course) => sum + course.progress);
+  return (total / courses.length) * 100;
+}
+
+String _rankAsset(int completedCourses) {
+  if (completedCourses >= 3) {
+    return 'assets/images/academy/ranks/Frame.png';
+  }
+  return 'assets/images/academy/ranks/Frame (1).png';
+}
+
+String _badgeAsset(String key) {
+  return switch (key) {
+    'beginner-complete' => 'assets/images/academy/badges/🎓.png',
+    'knowledge-seeker' => 'assets/images/academy/badges/📚.png',
+    'expert-trader' => 'assets/images/academy/badges/⭐.png',
+    'master-trader' => 'assets/images/academy/badges/👑.png',
+    _ => 'assets/images/academy/badges/⭐.png',
+  };
+}
+
+Color _impactColor(String impact) {
+  final normalized = impact.toLowerCase();
+  if (normalized.contains('high')) {
+    return const Color(0xFFe85b5b);
+  }
+  if (normalized.contains('low')) {
+    return const Color(0xFF59c477);
+  }
+  return const Color(0xFFF6C63B);
 }

@@ -1,18 +1,38 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
+import 'package:dio/dio.dart' as dio;
+import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:ifinityfx_maraxofficiel/core/constants/api_endpoints.dart';
+import 'package:ifinityfx_maraxofficiel/core/services/app_pigeon/app_pigeon.dart';
+import 'package:ifinityfx_maraxofficiel/feature/profile/model/profile_response_model.dart';
 import 'package:ifinityfx_maraxofficiel/src/core/constants/assets.dart';
+import 'package:image_picker/image_picker.dart';
 
 class EditProfileScreen extends StatefulWidget {
-  const EditProfileScreen({super.key});
+  final ProfileData? profile;
+
+  const EditProfileScreen({super.key, this.profile});
 
   @override
   State<EditProfileScreen> createState() => _EditProfileScreenState();
 }
 
 class _EditProfileScreenState extends State<EditProfileScreen> {
-  final TextEditingController _nameController = TextEditingController(
-    text: 'Madiha Aroa',
-  );
+  late final TextEditingController _nameController;
+  final ImagePicker _imagePicker = ImagePicker();
+  XFile? _selectedAvatar;
+  Uint8List? _selectedAvatarBytes;
+  bool _isSaving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _nameController = TextEditingController(
+      text: widget.profile?.name?.trim() ?? '',
+    );
+  }
 
   @override
   void dispose() {
@@ -68,30 +88,19 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                               ),
                               boxShadow: [
                                 BoxShadow(
-                                  color: Colors.black.withOpacity(0.25),
+                                  color: Colors.black.withValues(alpha: 0.25),
                                   blurRadius: 18,
                                   offset: const Offset(0, 10),
                                 ),
                               ],
                             ),
-                            child: ClipOval(
-                              child: Image.asset(
-                                Assets.appLogo,
-                                fit: BoxFit.cover,
-                                errorBuilder: (_, __, ___) => const Icon(
-                                  Icons.person,
-                                  color: Colors.white70,
-                                  size: 46,
-                                ),
-                              ),
-                            ),
+                            child: ClipOval(child: _avatarImage()),
                           ),
                           Positioned(
                             right: 6,
                             bottom: 6,
                             child: GestureDetector(
-                              onTap: () =>
-                                  _showMessage(context, 'Change photo'),
+                              onTap: _isSaving ? null : _showPhotoOptions,
                               child: Container(
                                 width: 46,
                                 height: 46,
@@ -104,7 +113,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                   ),
                                   boxShadow: [
                                     BoxShadow(
-                                      color: Colors.black.withOpacity(0.25),
+                                      color: Colors.black.withValues(
+                                        alpha: 0.25,
+                                      ),
                                       blurRadius: 12,
                                       offset: const Offset(0, 6),
                                     ),
@@ -130,15 +141,20 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     ),
                     const SizedBox(height: 18),
                     _PrimaryButton(
-                      label: 'Save',
-                      onTap: () {
-                        final String name = _nameController.text.trim();
-                        if (name.isEmpty) {
-                          _showMessage(context, 'Please enter your name.');
-                          return;
-                        }
-                        _showMessage(context, 'Profile saved.');
-                      },
+                      label: _isSaving ? 'Saving...' : 'Save',
+                      onTap: _isSaving
+                          ? null
+                          : () async {
+                              final String name = _nameController.text.trim();
+                              if (name.isEmpty) {
+                                _showMessage(
+                                  context,
+                                  'Please enter your name.',
+                                );
+                                return;
+                              }
+                              await _saveProfile(name);
+                            },
                     ),
                   ],
                 ),
@@ -147,6 +163,187 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           ),
         ),
       ),
+    );
+  }
+
+  Future<void> _saveProfile(String name) async {
+    setState(() => _isSaving = true);
+    try {
+      final data = <String, dynamic>{'name': name};
+      final avatar = _selectedAvatar;
+      if (avatar != null) {
+        final bytes = _selectedAvatarBytes ?? await avatar.readAsBytes();
+        data['avatar'] = dio.MultipartFile.fromBytes(
+          bytes,
+          filename: avatar.name.isNotEmpty ? avatar.name : 'avatar.jpg',
+        );
+      }
+      final response = await Get.find<AppPigeon>().put(
+        ApiEndpoints.editProfile,
+        data: dio.FormData.fromMap(data),
+      );
+      final body = response.data is Map
+          ? Map<String, dynamic>.from(response.data as Map)
+          : <String, dynamic>{};
+      if (!mounted) return;
+      _showMessage(
+        context,
+        body['message']?.toString() ?? 'Profile updated successfully.',
+      );
+      Navigator.of(context).pop(true);
+    } catch (error) {
+      if (!mounted) return;
+      _showMessage(context, _errorMessage(error));
+    } finally {
+      if (mounted) {
+        setState(() => _isSaving = false);
+      }
+    }
+  }
+
+  String _errorMessage(Object error) {
+    if (error is dio.DioException) {
+      final data = error.response?.data;
+      if (data is Map && data['message'] != null) {
+        return data['message'].toString();
+      }
+      return error.message ?? 'Could not update profile.';
+    }
+    return 'Could not update profile.';
+  }
+
+  Future<void> _showPhotoOptions() async {
+    final source = await showModalBottomSheet<ImageSource>(
+      context: context,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+      ),
+      builder: (context) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    'Change photo',
+                    style: GoogleFonts.poppins(
+                      color: const Color(0xFF111827),
+                      fontSize: 20,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                _PhotoOptionTile(
+                  icon: Icons.photo_library_outlined,
+                  title: 'Choose from gallery',
+                  onTap: () => Navigator.of(context).pop(ImageSource.gallery),
+                ),
+                _PhotoOptionTile(
+                  icon: Icons.photo_camera_outlined,
+                  title: 'Take a photo',
+                  onTap: () => Navigator.of(context).pop(ImageSource.camera),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+
+    if (source == null) return;
+    try {
+      final image = await _imagePicker.pickImage(
+        source: source,
+        imageQuality: 85,
+        maxWidth: 1200,
+      );
+      if (image == null) return;
+      final bytes = await image.readAsBytes();
+      if (!mounted) return;
+      setState(() {
+        _selectedAvatar = image;
+        _selectedAvatarBytes = bytes;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      _showMessage(context, 'Could not open photo picker.');
+    }
+  }
+
+  Widget _avatarImage() {
+    final selectedBytes = _selectedAvatarBytes;
+    if (selectedBytes != null) {
+      return Image.memory(
+        selectedBytes,
+        fit: BoxFit.cover,
+        width: double.infinity,
+        height: double.infinity,
+      );
+    }
+
+    final avatarUrl = widget.profile?.avatarUrl.trim() ?? '';
+    if (avatarUrl.isNotEmpty) {
+      return Image.network(
+        avatarUrl,
+        fit: BoxFit.cover,
+        width: double.infinity,
+        height: double.infinity,
+        errorBuilder: (context, error, stackTrace) => _fallbackAvatar(),
+      );
+    }
+
+    return Image.asset(
+      Assets.appLogo,
+      fit: BoxFit.cover,
+      width: double.infinity,
+      height: double.infinity,
+      errorBuilder: (context, error, stackTrace) => _fallbackAvatar(),
+    );
+  }
+
+  Widget _fallbackAvatar() {
+    return const Icon(Icons.person, color: Colors.white70, size: 46);
+  }
+}
+
+class _PhotoOptionTile extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final VoidCallback onTap;
+
+  const _PhotoOptionTile({
+    required this.icon,
+    required this.title,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      leading: Container(
+        width: 42,
+        height: 42,
+        decoration: BoxDecoration(
+          color: const Color(0xFFe8f1ff),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Icon(icon, color: const Color(0xFF1e6edc)),
+      ),
+      title: Text(
+        title,
+        style: GoogleFonts.poppins(
+          color: const Color(0xFF111827),
+          fontSize: 15,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+      onTap: onTap,
     );
   }
 }
@@ -185,14 +382,12 @@ class _ScreenHeader extends StatelessWidget {
 class _OutlinedInputField extends StatelessWidget {
   final TextEditingController controller;
   final String hintText;
-  final bool obscureText;
   final String? prefixText;
   final TextInputAction? textInputAction;
 
   const _OutlinedInputField({
     required this.controller,
     required this.hintText,
-    this.obscureText = false,
     this.prefixText,
     this.textInputAction,
   });
@@ -202,7 +397,6 @@ class _OutlinedInputField extends StatelessWidget {
     return TextField(
       controller: controller,
       textInputAction: textInputAction,
-      obscureText: obscureText,
       style: GoogleFonts.poppins(
         color: Colors.white,
         fontSize: 16,
@@ -212,12 +406,12 @@ class _OutlinedInputField extends StatelessWidget {
         border: InputBorder.none,
         hintText: hintText,
         hintStyle: GoogleFonts.poppins(
-          color: Colors.white.withOpacity(0.55),
+          color: Colors.white.withValues(alpha: 0.55),
           fontWeight: FontWeight.w500,
         ),
         prefixText: prefixText,
         prefixStyle: GoogleFonts.poppins(
-          color: Colors.white.withOpacity(0.9),
+          color: Colors.white.withValues(alpha: 0.9),
           fontWeight: FontWeight.w600,
         ),
       ),
@@ -227,7 +421,7 @@ class _OutlinedInputField extends StatelessWidget {
 
 class _PrimaryButton extends StatelessWidget {
   final String label;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   const _PrimaryButton({required this.label, required this.onTap});
 
@@ -247,7 +441,7 @@ class _PrimaryButton extends StatelessWidget {
           borderRadius: BorderRadius.circular(18),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.2),
+              color: Colors.black.withValues(alpha: 0.2),
               blurRadius: 14,
               offset: const Offset(0, 10),
             ),

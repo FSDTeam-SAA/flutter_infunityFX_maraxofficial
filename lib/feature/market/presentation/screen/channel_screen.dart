@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:ifinityfx_maraxofficiel/core/constants/api_endpoints.dart';
+import 'package:ifinityfx_maraxofficiel/core/services/app_pigeon/app_pigeon.dart';
 
 class ChannelScreen extends StatefulWidget {
   const ChannelScreen({super.key});
@@ -9,31 +12,36 @@ class ChannelScreen extends StatefulWidget {
 }
 
 class _ChannelScreenState extends State<ChannelScreen> {
+  late Future<List<_MarketChannel>> _channelsFuture;
   bool _alertsEnabled = false;
 
-  final List<_RobotUpdate> _safeUpdates = const [
-    _RobotUpdate(
-      label: 'Today',
-      summary: 'Daily P&L: +2.4% | Trades: 3 wins, 1 loss | Drawdown: 3.2%',
-    ),
-    _RobotUpdate(
-      label: 'Today',
-      summary: 'Daily P&L: +1.8% | Trades: 2 wins, 0 losses | Drawdown: 2.1%',
-    ),
-  ];
+  @override
+  void initState() {
+    super.initState();
+    _channelsFuture = _loadChannels();
+  }
 
-  final List<_Announcement> _announcements = const [
-    _Announcement(
-      timeAgo: '2 days ago',
-      message: 'New feature: AI Chart Analyzer now supports more indicators!',
-      icon: Icons.campaign,
-    ),
-    _Announcement(
-      timeAgo: '5 days ago',
-      message: 'New feature: AI Chart Analyzer now supports more indicators!',
-      icon: Icons.campaign_outlined,
-    ),
-  ];
+  Future<List<_MarketChannel>> _loadChannels() async {
+    final response = await Get.find<AppPigeon>().get(
+      ApiEndpoints.marketChannels,
+    );
+    return _readDataList(response.data)
+        .whereType<Map>()
+        .map((item) => _MarketChannel.fromJson(Map<String, dynamic>.from(item)))
+        .toList();
+  }
+
+  Future<void> _refresh() async {
+    final nextFuture = _loadChannels();
+    setState(() {
+      _channelsFuture = nextFuture;
+    });
+    try {
+      await nextFuture;
+    } catch (_) {
+      // FutureBuilder owns the visible error state.
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -51,28 +59,101 @@ class _ChannelScreenState extends State<ChannelScreen> {
           ),
         ),
         child: SafeArea(
-          child: SingleChildScrollView(
-            padding: EdgeInsets.fromLTRB(
-              horizontalPadding,
-              16,
-              horizontalPadding,
-              140 + bottomInset,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _buildHeader(),
-                const SizedBox(height: 16),
-                _vipSignalsCard(),
-                const SizedBox(height: 16),
-                _safeRobotCard(),
-                const SizedBox(height: 16),
-                _aggressiveRobotCard(),
-                const SizedBox(height: 16),
-                _announcementsCard(),
-              ],
-            ),
+          child: FutureBuilder<List<_MarketChannel>>(
+            future: _channelsFuture,
+            builder: (context, snapshot) {
+              if (snapshot.connectionState != ConnectionState.done) {
+                return const Center(
+                  child: CircularProgressIndicator(color: Color(0xFF11B7FF)),
+                );
+              }
+
+              if (snapshot.hasError || !snapshot.hasData) {
+                return _errorState();
+              }
+
+              final channels = snapshot.data!;
+              return RefreshIndicator(
+                color: const Color(0xFF11B7FF),
+                backgroundColor: const Color(0xFF0f3d76),
+                onRefresh: _refresh,
+                child: SingleChildScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: EdgeInsets.fromLTRB(
+                    horizontalPadding,
+                    16,
+                    horizontalPadding,
+                    140 + bottomInset,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _buildHeader(),
+                      const SizedBox(height: 16),
+                      if (channels.isEmpty)
+                        _emptyCard('No market channels available yet.')
+                      else
+                        ...List.generate(channels.length, (index) {
+                          return Padding(
+                            padding: EdgeInsets.only(
+                              bottom: index == channels.length - 1 ? 0 : 16,
+                            ),
+                            child: _channelCard(channels[index]),
+                          );
+                        }),
+                    ],
+                  ),
+                ),
+              );
+            },
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _errorState() {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.wifi_off, color: Color(0xFF7FE6FF), size: 44),
+            const SizedBox(height: 14),
+            Text(
+              'Market channels could not load',
+              textAlign: TextAlign.center,
+              style: GoogleFonts.poppins(
+                color: Colors.white,
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Check the backend connection and try again.',
+              textAlign: TextAlign.center,
+              style: GoogleFonts.poppins(
+                color: Colors.white.withValues(alpha: 0.72),
+                fontSize: 13.5,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+            const SizedBox(height: 18),
+            ElevatedButton(
+              onPressed: () {
+                setState(() {
+                  _channelsFuture = _loadChannels();
+                });
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF1c73c9),
+                foregroundColor: Colors.white,
+              ),
+              child: const Text('Retry'),
+            ),
+          ],
         ),
       ),
     );
@@ -121,7 +202,7 @@ class _ChannelScreenState extends State<ChannelScreen> {
           borderRadius: BorderRadius.circular(22),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.22),
+              color: Colors.black.withValues(alpha: 0.22),
               blurRadius: 14,
               offset: const Offset(0, 8),
             ),
@@ -152,25 +233,107 @@ class _ChannelScreenState extends State<ChannelScreen> {
     );
   }
 
-  Widget _vipSignalsCard() {
+  Widget _channelCard(_MarketChannel channel) {
+    final bool isOpen = !channel.locked;
+    final bool isRobotResult = channel.key.contains('robot');
+    final bool isAnnouncement = channel.key.contains('announcement');
+
     return _sectionContainer(
       gradientColors: const [Color(0xFF0b2f5d), Color(0xFF081f3c)],
-      borderColor: const Color(0xFF1c71c7),
+      borderColor: isOpen && isRobotResult
+          ? const Color(0xFF2ac08a)
+          : const Color(0xFF1c71c7),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _signalPreviewCard(),
-          const SizedBox(height: 12),
-          _lockedPanel(
-            message: 'Unlock this channel to view messages',
-            actionLabel: 'Upgrade to Premium',
+          _channelHeader(
+            channel,
+            compact: channel.locked && channel.messages.isEmpty,
           ),
+          if (channel.locked && channel.messages.isEmpty) ...[
+            const SizedBox(height: 12),
+            _lockedPanel(
+              message: 'Unlock this channel to view messages',
+              actionLabel: 'Upgrade to Premium',
+            ),
+          ] else ...[
+            const SizedBox(height: 12),
+            _divider(),
+            const SizedBox(height: 12),
+            if (channel.messages.isEmpty)
+              _emptyCard('No messages in this channel yet.')
+            else
+              for (int i = 0; i < channel.messages.length; i++) ...[
+                isAnnouncement
+                    ? _messageTile(
+                        label: i == 0 ? '2 days ago' : '5 days ago',
+                        message: channel.messages[i],
+                        icon: i == 0 ? Icons.campaign : Icons.campaign_outlined,
+                      )
+                    : _messageTile(
+                        label: 'Today',
+                        message: channel.messages[i],
+                        icon: Icons.check_circle_outline,
+                        iconColor: const Color(0xFF76f89f),
+                      ),
+                if (i != channel.messages.length - 1)
+                  const SizedBox(height: 10),
+              ],
+          ],
         ],
       ),
     );
   }
 
-  Widget _signalPreviewCard() {
+  Widget _channelHeader(_MarketChannel channel, {required bool compact}) {
+    final content = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Text(
+                channel.title,
+                style: GoogleFonts.poppins(
+                  color: Colors.white,
+                  fontSize: compact ? 16 : 18,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+            if (channel.locked)
+              const Icon(
+                Icons.lock_outline,
+                color: Color(0xFFFFD54F),
+                size: 18,
+              ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Text(
+          channel.description,
+          maxLines: compact ? 1 : 2,
+          overflow: TextOverflow.visible,
+          style: GoogleFonts.poppins(
+            color: Colors.white.withValues(alpha: 0.72),
+            fontSize: 13,
+            height: 1.4,
+          ),
+        ),
+        const SizedBox(height: 10),
+        _metaRow(
+          left: '${_formatInteger(channel.subscribers)} subscribers',
+          right: channel.normalizedPriceLabel,
+          rightColor: const Color(0xFF3aa6ff),
+        ),
+      ],
+    );
+
+    if (!compact) {
+      return content;
+    }
+
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
@@ -181,182 +344,9 @@ class _ChannelScreenState extends State<ChannelScreen> {
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.white.withOpacity(0.06)),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Text(
-                  'VIP Signals',
-                  style: GoogleFonts.poppins(
-                    color: Colors.white,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-              const Icon(
-                Icons.lock_outline,
-                color: Color(0xFFFFD54F),
-                size: 18,
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'Premium trading signals with instant notifications',
-            style: GoogleFonts.poppins(
-              color: Colors.white.withOpacity(0.78),
-              fontSize: 13,
-              height: 1.4,
-            ),
-          ),
-          const SizedBox(height: 10),
-          _metaRow(
-            left: '1,247 subscribers',
-            right: 'EUR 59/month',
-            rightColor: const Color(0xFF3aa6ff),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _safeRobotCard() {
-    return _sectionContainer(
-      gradientColors: const [Color(0xFF0b2f5d), Color(0xFF08213e)],
-      borderColor: const Color(0xFF2ac08a),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Safe Robot Results',
-            style: GoogleFonts.poppins(
-              color: Colors.white,
-              fontSize: 18,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            'Daily performance updates from Premium Safe Robot',
-            style: GoogleFonts.poppins(
-              color: Colors.white.withOpacity(0.72),
-              fontSize: 13,
-            ),
-          ),
-          const SizedBox(height: 10),
-          _metaRow(
-            left: '1,247 subscribers',
-            right: 'Included with robot',
-            rightColor: const Color(0xFF3aa6ff),
-          ),
-          const SizedBox(height: 12),
-          _divider(),
-          const SizedBox(height: 12),
-          for (int i = 0; i < _safeUpdates.length; i++) ...[
-            _resultTile(_safeUpdates[i]),
-            if (i != _safeUpdates.length - 1) const SizedBox(height: 10),
-          ],
-        ],
-      ),
-    );
-  }
-
-  Widget _aggressiveRobotCard() {
-    return _sectionContainer(
-      gradientColors: const [Color(0xFF0b2f5d), Color(0xFF081f3c)],
-      borderColor: const Color(0xFF1c71c7),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  'Aggressive Robot Results',
-                  style: GoogleFonts.poppins(
-                    color: Colors.white,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-              const Icon(
-                Icons.lock_outline,
-                color: Color(0xFFFFD54F),
-                size: 18,
-              ),
-            ],
-          ),
-          const SizedBox(height: 6),
-          Text(
-            'Performance tracking for Premium Aggressive Robot.',
-            style: GoogleFonts.poppins(
-              color: Colors.white.withOpacity(0.72),
-              fontSize: 13,
-            ),
-          ),
-          const SizedBox(height: 10),
-          _metaRow(
-            left: '1,247 subscribers',
-            right: 'Included with robot',
-            rightColor: const Color(0xFF3aa6ff),
-          ),
-          const SizedBox(height: 12),
-          _divider(),
-          const SizedBox(height: 12),
-          _lockedPanel(
-            message: 'Unlock this channel to view messages',
-            actionLabel: 'Upgrade to Premium',
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _announcementsCard() {
-    return _sectionContainer(
-      gradientColors: const [Color(0xFF0b2f5d), Color(0xFF081f3c)],
-      borderColor: const Color(0xFF1c71c7),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Official Announcements',
-            style: GoogleFonts.poppins(
-              color: Colors.white,
-              fontSize: 18,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            'Performance tracking for Premium Aggressive Robot.',
-            style: GoogleFonts.poppins(
-              color: Colors.white.withOpacity(0.72),
-              fontSize: 13,
-            ),
-          ),
-          const SizedBox(height: 10),
-          _metaRow(
-            left: '1,247 subscribers',
-            right: 'Free',
-            rightColor: const Color(0xFF3aa6ff),
-          ),
-          const SizedBox(height: 12),
-          _divider(),
-          const SizedBox(height: 12),
-          for (int i = 0; i < _announcements.length; i++) ...[
-            _announcementTile(_announcements[i]),
-            if (i != _announcements.length - 1) const SizedBox(height: 10),
-          ],
-        ],
-      ),
+      child: content,
     );
   }
 
@@ -375,10 +365,10 @@ class _ChannelScreenState extends State<ChannelScreen> {
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: borderColor.withOpacity(0.6)),
+        border: Border.all(color: borderColor.withValues(alpha: 0.6)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.24),
+            color: Colors.black.withValues(alpha: 0.24),
             blurRadius: 16,
             offset: const Offset(0, 10),
           ),
@@ -401,7 +391,7 @@ class _ChannelScreenState extends State<ChannelScreen> {
             end: Alignment.bottomRight,
           ),
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: Colors.white.withOpacity(0.08)),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
         ),
         child: Column(
           children: [
@@ -411,7 +401,7 @@ class _ChannelScreenState extends State<ChannelScreen> {
               message,
               textAlign: TextAlign.center,
               style: GoogleFonts.poppins(
-                color: Colors.white.withOpacity(0.78),
+                color: Colors.white.withValues(alpha: 0.78),
                 fontSize: 13,
               ),
             ),
@@ -437,56 +427,12 @@ class _ChannelScreenState extends State<ChannelScreen> {
     );
   }
 
-  Widget _resultTile(_RobotUpdate update) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
-      decoration: BoxDecoration(
-        color: const Color(0xFF061e3a),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.white.withOpacity(0.08)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            update.label,
-            style: GoogleFonts.poppins(
-              color: Colors.white.withOpacity(0.7),
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Icon(
-                Icons.check_circle_outline,
-                color: Color(0xFF76f89f),
-                size: 20,
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  update.summary,
-                  style: GoogleFonts.poppins(
-                    color: Colors.white,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    height: 1.35,
-                  ),
-                  overflow: TextOverflow.visible,
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _announcementTile(_Announcement announcement) {
+  Widget _messageTile({
+    required String label,
+    required String message,
+    required IconData icon,
+    Color iconColor = const Color(0xFF3aa6ff),
+  }) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
@@ -497,15 +443,16 @@ class _ChannelScreenState extends State<ChannelScreen> {
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.white.withOpacity(0.08)),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            announcement.timeAgo,
+            label,
+            overflow: TextOverflow.visible,
             style: GoogleFonts.poppins(
-              color: Colors.white.withOpacity(0.7),
+              color: Colors.white.withValues(alpha: 0.7),
               fontSize: 12,
               fontWeight: FontWeight.w600,
             ),
@@ -514,23 +461,43 @@ class _ChannelScreenState extends State<ChannelScreen> {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(announcement.icon, color: const Color(0xFF3aa6ff), size: 18),
+              Icon(icon, color: iconColor, size: 20),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  announcement.message,
+                  message,
+                  overflow: TextOverflow.visible,
                   style: GoogleFonts.poppins(
                     color: Colors.white,
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
                     height: 1.35,
                   ),
-                  overflow: TextOverflow.visible,
                 ),
               ),
             ],
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _emptyCard(String message) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.04),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+      ),
+      child: Text(
+        message,
+        style: GoogleFonts.poppins(
+          color: Colors.white.withValues(alpha: 0.72),
+          fontSize: 13,
+          fontWeight: FontWeight.w500,
+        ),
       ),
     );
   }
@@ -545,18 +512,22 @@ class _ChannelScreenState extends State<ChannelScreen> {
         Text(
           left,
           style: GoogleFonts.poppins(
-            color: Colors.white.withOpacity(0.7),
+            color: Colors.white.withValues(alpha: 0.7),
             fontSize: 12,
             fontWeight: FontWeight.w600,
           ),
         ),
         const Spacer(),
-        Text(
-          right,
-          style: GoogleFonts.poppins(
-            color: rightColor,
-            fontSize: 12,
-            fontWeight: FontWeight.w700,
+        Flexible(
+          child: Text(
+            right,
+            textAlign: TextAlign.end,
+            overflow: TextOverflow.visible,
+            style: GoogleFonts.poppins(
+              color: rightColor,
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+            ),
           ),
         ),
       ],
@@ -567,7 +538,7 @@ class _ChannelScreenState extends State<ChannelScreen> {
     return Container(
       width: double.infinity,
       height: 1,
-      color: Colors.white.withOpacity(0.08),
+      color: Colors.white.withValues(alpha: 0.08),
     );
   }
 
@@ -587,21 +558,85 @@ class _ChannelScreenState extends State<ChannelScreen> {
   }
 }
 
-class _RobotUpdate {
-  final String label;
-  final String summary;
+class _MarketChannel {
+  final String key;
+  final String title;
+  final String description;
+  final int subscribers;
+  final String priceLabel;
+  final bool locked;
+  final List<String> messages;
 
-  const _RobotUpdate({required this.label, required this.summary});
+  const _MarketChannel({
+    required this.key,
+    required this.title,
+    required this.description,
+    required this.subscribers,
+    required this.priceLabel,
+    required this.locked,
+    required this.messages,
+  });
+
+  String get normalizedPriceLabel {
+    if (priceLabel.startsWith('€')) {
+      return 'EUR ${priceLabel.substring(1)}';
+    }
+    return priceLabel;
+  }
+
+  factory _MarketChannel.fromJson(Map<String, dynamic> json) {
+    final rawMessages = json['messages'];
+    return _MarketChannel(
+      key: _readString(json['key'], fallback: ''),
+      title: _readString(json['title'], fallback: 'Market Channel'),
+      description: _readString(json['description'], fallback: ''),
+      subscribers: _readInt(json['subscribers']) ?? 0,
+      priceLabel: _readString(json['priceLabel'], fallback: 'Free'),
+      locked: json['locked'] == true,
+      messages: rawMessages is List
+          ? rawMessages.map((message) => message.toString()).toList()
+          : <String>[],
+    );
+  }
 }
 
-class _Announcement {
-  final String timeAgo;
-  final String message;
-  final IconData icon;
+List<dynamic> _readDataList(dynamic responseData) {
+  if (responseData is Map) {
+    final data = responseData['data'];
+    if (data is List) {
+      return data;
+    }
+  }
+  if (responseData is List) {
+    return responseData;
+  }
+  return <dynamic>[];
+}
 
-  const _Announcement({
-    required this.timeAgo,
-    required this.message,
-    required this.icon,
-  });
+String _readString(dynamic value, {required String fallback}) {
+  final text = value?.toString().trim();
+  return text == null || text.isEmpty ? fallback : text;
+}
+
+int? _readInt(dynamic value) {
+  if (value is int) {
+    return value;
+  }
+  if (value is num) {
+    return value.round();
+  }
+  return int.tryParse(value?.toString() ?? '');
+}
+
+String _formatInteger(int value) {
+  final digits = value.toString();
+  final buffer = StringBuffer();
+  for (var i = 0; i < digits.length; i++) {
+    final remaining = digits.length - i;
+    buffer.write(digits[i]);
+    if (remaining > 1 && remaining % 3 == 1) {
+      buffer.write(',');
+    }
+  }
+  return buffer.toString();
 }

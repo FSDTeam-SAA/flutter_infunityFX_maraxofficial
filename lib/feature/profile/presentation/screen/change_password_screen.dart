@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:dio/dio.dart';
+import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:ifinityfx_maraxofficiel/core/constants/api_endpoints.dart';
+import 'package:ifinityfx_maraxofficiel/core/services/app_pigeon/app_pigeon.dart';
 
 class ChangePasswordScreen extends StatefulWidget {
   const ChangePasswordScreen({super.key});
@@ -12,6 +16,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
   final TextEditingController _currentController = TextEditingController();
   final TextEditingController _newController = TextEditingController();
   final TextEditingController _confirmController = TextEditingController();
+  bool _isSaving = false;
 
   @override
   void dispose() {
@@ -70,26 +75,37 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                     ),
                     const SizedBox(height: 20),
                     _PrimaryButton(
-                      label: 'Save',
-                      onTap: () {
-                        final String current = _currentController.text.trim();
-                        final String next = _newController.text.trim();
-                        final String confirm = _confirmController.text.trim();
-                        if (current.isEmpty ||
-                            next.isEmpty ||
-                            confirm.isEmpty) {
-                          _showMessage(
-                            context,
-                            'Please complete all password fields.',
-                          );
-                          return;
-                        }
-                        if (next != confirm) {
-                          _showMessage(context, 'New passwords do not match.');
-                          return;
-                        }
-                        _showMessage(context, 'Password updated.');
-                      },
+                      label: _isSaving ? 'Saving...' : 'Save',
+                      onTap: _isSaving
+                          ? null
+                          : () async {
+                              final String current = _currentController.text
+                                  .trim();
+                              final String next = _newController.text.trim();
+                              final String confirm = _confirmController.text
+                                  .trim();
+                              if (current.isEmpty ||
+                                  next.isEmpty ||
+                                  confirm.isEmpty) {
+                                _showMessage(
+                                  context,
+                                  'Please complete all password fields.',
+                                );
+                                return;
+                              }
+                              if (next != confirm) {
+                                _showMessage(
+                                  context,
+                                  'New passwords do not match.',
+                                );
+                                return;
+                              }
+                              await _changePassword(
+                                currentPassword: current,
+                                newPassword: next,
+                                confirmPassword: confirm,
+                              );
+                            },
                     ),
                   ],
                 ),
@@ -99,6 +115,48 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
         ),
       ),
     );
+  }
+
+  Future<void> _changePassword({
+    required String currentPassword,
+    required String newPassword,
+    required String confirmPassword,
+  }) async {
+    setState(() => _isSaving = true);
+    try {
+      final response = await Get.find<AppPigeon>().put(
+        ApiEndpoints.updateUserPassword,
+        data: <String, dynamic>{
+          'currentPassword': currentPassword,
+          'newPassword': newPassword,
+          'confirmPassword': confirmPassword,
+        },
+      );
+      final body = response.data is Map
+          ? Map<String, dynamic>.from(response.data as Map)
+          : <String, dynamic>{};
+      if (!mounted) return;
+      _showMessage(context, body['message']?.toString() ?? 'Password changed.');
+      Navigator.of(context).pop(true);
+    } catch (error) {
+      if (!mounted) return;
+      _showMessage(context, _errorMessage(error));
+    } finally {
+      if (mounted) {
+        setState(() => _isSaving = false);
+      }
+    }
+  }
+
+  String _errorMessage(Object error) {
+    if (error is DioException) {
+      final data = error.response?.data;
+      if (data is Map && data['message'] != null) {
+        return data['message'].toString();
+      }
+      return error.message ?? 'Could not change password.';
+    }
+    return 'Could not change password.';
   }
 }
 
@@ -158,7 +216,7 @@ class _OutlinedInputField extends StatelessWidget {
         border: InputBorder.none,
         hintText: hintText,
         hintStyle: GoogleFonts.poppins(
-          color: Colors.white.withOpacity(0.55),
+          color: Colors.white.withValues(alpha: 0.55),
           fontWeight: FontWeight.w500,
         ),
       ),
@@ -168,7 +226,7 @@ class _OutlinedInputField extends StatelessWidget {
 
 class _PrimaryButton extends StatelessWidget {
   final String label;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   const _PrimaryButton({required this.label, required this.onTap});
 
@@ -188,7 +246,7 @@ class _PrimaryButton extends StatelessWidget {
           borderRadius: BorderRadius.circular(18),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.2),
+              color: Colors.black.withValues(alpha: 0.2),
               blurRadius: 14,
               offset: const Offset(0, 10),
             ),
