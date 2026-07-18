@@ -1,9 +1,12 @@
+// ignore_for_file: deprecated_member_use, unnecessary_underscores, use_full_hex_values_for_flutter_colors
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:ifinityfx_maraxofficiel/core/notifiers/snackbar_notifier.dart';
 import 'package:ifinityfx_maraxofficiel/feature/auth/controller/register_controller.dart';
 import 'package:ifinityfx_maraxofficiel/feature/auth/presentation/screen/login_screen.dart';
+import 'package:ifinityfx_maraxofficiel/feature/subscription/presentation/screen/subscription_flow_screen.dart';
 
 import '../../../../src/core/constants/app_colors.dart';
 import '../../../../src/core/constants/assets.dart';
@@ -33,8 +36,9 @@ class _SignupScreenState extends State<SignupScreen> {
   @override
   void initState() {
     super.initState();
-    _registerController =
-        RegisterScreenController(SnackbarNotifier(context: context));
+    _registerController = RegisterScreenController(
+      SnackbarNotifier(context: context),
+    );
   }
 
   @override
@@ -573,7 +577,10 @@ class _SignupScreenState extends State<SignupScreen> {
     _registerController.confirmPassword = _confirmPasswordController.text;
 
     await _registerController.register(
-      onSuccessNavigate: () => Get.offAll(() => const LoginScreen()),
+      onSuccessNavigate: () {
+        if (!mounted) return;
+        showSubscriptionRequiredDialog(context);
+      },
     );
   }
 

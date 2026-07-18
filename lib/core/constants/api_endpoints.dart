@@ -169,6 +169,16 @@ base class ApiEndpoints {
   /// ### delete
   static String deleteChartAnalysis(String id) => _Chart.deleteAnalysis(id);
 
+  // ---------------------- SUBSCRIPTION / PAYMENT -----------------------------
+  /// ### get
+  static const String subscriptionPlans = _Payment.subscriptionPlans;
+
+  /// ### post
+  static const String createPayment = _Payment.createPayment;
+
+  /// ### post
+  static const String confirmPayment = _Payment.confirmPayment;
+
   // ---------------------- LICENSE -----------------------------
   /// ### post
   static const String createLicense = _License.create;
@@ -263,6 +273,14 @@ class _Chart {
   static const String analyze = '$_chartRoute/analyze';
   static const String history = '$_chartRoute/history';
   static String deleteAnalysis(String id) => '$_chartRoute/history/$id';
+}
+
+// ---------------------- SUBSCRIPTION / PAYMENT -----------------------------
+class _Payment {
+  static const String _paymentRoute = '${ApiEndpoints.baseUrl}/payment';
+  static const String subscriptionPlans = '$_paymentRoute/subscription-plans';
+  static const String createPayment = '$_paymentRoute/create-payment';
+  static const String confirmPayment = '$_paymentRoute/confirm-payment';
 }
 
 //------------------------------ Interest -----------------------------
