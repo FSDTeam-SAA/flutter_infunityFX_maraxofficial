@@ -76,7 +76,7 @@ class _AddMtAccountScreenState extends State<AddMtAccountScreen> {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'Connect MT4/MT5 Account',
+                  'Connect MT4/MT5 Account'.tr,
                   style: GoogleFonts.poppins(
                     color: Colors.white,
                     fontSize: 22,
@@ -85,7 +85,7 @@ class _AddMtAccountScreenState extends State<AddMtAccountScreen> {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Enter the same credentials you use in MetaTrader.',
+                  'Enter the same credentials you use in MetaTrader.'.tr,
                   style: GoogleFonts.poppins(
                     color: Colors.white.withOpacity(0.7),
                     fontSize: 14,
@@ -118,7 +118,7 @@ class _AddMtAccountScreenState extends State<AddMtAccountScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        _buildLabel('Broker'),
+                        _buildLabel('Broker'.tr),
                         const SizedBox(height: 8),
                         _buildTextField(
                           controller: _brokerController,
@@ -126,10 +126,10 @@ class _AddMtAccountScreenState extends State<AddMtAccountScreen> {
                           icon: Icons.apartment_outlined,
                           fieldHeight: fieldHeight,
                           validator: (value) =>
-                              _validateRequired(value, 'Broker'),
+                              _validateRequired(value, 'Broker'.tr),
                         ),
                         const SizedBox(height: 16),
-                        _buildLabel('Account Name'),
+                        _buildLabel('Account Name'.tr),
                         const SizedBox(height: 8),
                         _buildTextField(
                           controller: _accountNameController,
@@ -137,10 +137,10 @@ class _AddMtAccountScreenState extends State<AddMtAccountScreen> {
                           icon: Icons.person_outline,
                           fieldHeight: fieldHeight,
                           validator: (value) =>
-                              _validateRequired(value, 'Account name'),
+                              _validateRequired(value, 'Account name'.tr),
                         ),
                         const SizedBox(height: 16),
-                        _buildLabel('Login / Account Number'),
+                        _buildLabel('Login / Account Number'.tr),
                         const SizedBox(height: 8),
                         _buildTextField(
                           controller: _loginController,
@@ -150,15 +150,15 @@ class _AddMtAccountScreenState extends State<AddMtAccountScreen> {
                           keyboardType: TextInputType.number,
                           validator: (value) => _validateRequired(
                             value,
-                            'Login / account number',
+                            'Login / account number'.tr,
                           ),
                         ),
                         const SizedBox(height: 16),
-                        _buildLabel('Password'),
+                        _buildLabel('Password'.tr),
                         const SizedBox(height: 8),
                         _buildTextField(
                           controller: _passwordController,
-                          hint: 'Enter your password',
+                          hint: 'Enter your password'.tr,
                           icon: Icons.lock_outline,
                           fieldHeight: fieldHeight,
                           obscureText: _obscurePassword,
@@ -175,10 +175,10 @@ class _AddMtAccountScreenState extends State<AddMtAccountScreen> {
                             ),
                           ),
                           validator: (value) =>
-                              _validateRequired(value, 'Password'),
+                              _validateRequired(value, 'Password'.tr),
                         ),
                         const SizedBox(height: 16),
-                        _buildLabel('Server'),
+                        _buildLabel('Server'.tr),
                         const SizedBox(height: 8),
                         _buildTextField(
                           controller: _serverController,
@@ -186,17 +186,17 @@ class _AddMtAccountScreenState extends State<AddMtAccountScreen> {
                           icon: Icons.cloud_outlined,
                           fieldHeight: fieldHeight,
                           validator: (value) =>
-                              _validateRequired(value, 'Server'),
+                              _validateRequired(value, 'Server'.tr),
                         ),
                         const SizedBox(height: 16),
-                        _buildLabel('Platform'),
+                        _buildLabel('Platform'.tr),
                         const SizedBox(height: 8),
                         _buildPlatformField(fieldHeight),
                         const SizedBox(height: 22),
                         _buildPrimaryButton(
                           label: _isSubmitting
-                              ? 'Connecting...'
-                              : 'Connect Account',
+                              ? 'Connecting...'.tr
+                              : 'Connect Account'.tr,
                           height: fieldHeight,
                           onTap: _isSubmitting ? null : _submit,
                         ),
@@ -451,7 +451,7 @@ class _AddMtAccountScreenState extends State<AddMtAccountScreen> {
     FocusScope.of(context).unfocus();
     final profileInterface = _resolveProfileInterface();
     if (profileInterface == null) {
-      _showSnackBar('Service unavailable. Please restart the app.');
+      _showSnackBar('Service unavailable. Please restart the app.'.tr);
       return;
     }
 
@@ -503,7 +503,9 @@ class _AddMtAccountScreenState extends State<AddMtAccountScreen> {
 
   String? _validateRequired(String? value, String label) {
     final text = value?.trim() ?? '';
-    if (text.isEmpty) return '$label is required';
+    if (text.isEmpty) {
+      return '@label is required'.trParams({'label': label});
+    }
     return null;
   }
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import '../../../notifiers/button_status_notifier.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/app_sizes.dart';
@@ -132,7 +133,7 @@ class _RSaveButtonState extends State<RSaveButton> {
         switch (buttonStatusNotifier.status.runtimeType) {
           case const (EnabledStatus):
             return Text(
-              widget.saveText,
+              widget.saveText.tr,
               style:
                   widget.style ??
                   TextStyle(
@@ -144,7 +145,7 @@ class _RSaveButtonState extends State<RSaveButton> {
 
           case const (DisabledStatus):
             return Text(
-              widget.saveText,
+              widget.saveText.tr,
               style:
                   widget.style ??
                   TextStyle(
@@ -160,7 +161,7 @@ class _RSaveButtonState extends State<RSaveButton> {
               children: [
                 SizedBox(width: 10),
                 Text(
-                  widget.loadingText,
+                  widget.loadingText.tr,
                   style:
                       widget.style ??
                       TextStyle(
@@ -191,7 +192,7 @@ class _RSaveButtonState extends State<RSaveButton> {
                 ),
                 SizedBox(width: 10),
                 Text(
-                  widget.errorText,
+                  widget.errorText.tr,
                   style:
                       widget.style ??
                       TextStyle(
@@ -214,7 +215,7 @@ class _RSaveButtonState extends State<RSaveButton> {
                 ),
                 SizedBox(width: 10),
                 Text(
-                  widget.doneText,
+                  widget.doneText.tr,
                   style:
                       widget.style ??
                       TextStyle(
@@ -239,9 +240,6 @@ class _RSaveButtonState extends State<RSaveButton> {
     );
   }
 }
-
-
-
 
 // // //example usage of save button
 
@@ -313,4 +311,3 @@ class _RSaveButtonState extends State<RSaveButton> {
 //     );
 //   }
 // }
-

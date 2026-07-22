@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:ifinityfx_maraxofficiel/core/constants/api_endpoints.dart';
 import 'package:ifinityfx_maraxofficiel/core/services/app_pigeon/app_pigeon.dart';
+import 'package:intl/intl.dart';
 
 class ChannelScreen extends StatefulWidget {
   const ChannelScreen({super.key});
@@ -91,7 +92,7 @@ class _ChannelScreenState extends State<ChannelScreen> {
                       _buildHeader(),
                       const SizedBox(height: 16),
                       if (channels.isEmpty)
-                        _emptyCard('No market channels available yet.')
+                        _emptyCard('No market channels available yet.'.tr)
                       else
                         ...List.generate(channels.length, (index) {
                           return Padding(
@@ -122,7 +123,7 @@ class _ChannelScreenState extends State<ChannelScreen> {
             const Icon(Icons.wifi_off, color: Color(0xFF7FE6FF), size: 44),
             const SizedBox(height: 14),
             Text(
-              'Market channels could not load',
+              'Market channels could not load'.tr,
               textAlign: TextAlign.center,
               style: GoogleFonts.poppins(
                 color: Colors.white,
@@ -132,7 +133,7 @@ class _ChannelScreenState extends State<ChannelScreen> {
             ),
             const SizedBox(height: 8),
             Text(
-              'Check the backend connection and try again.',
+              'Check the backend connection and try again.'.tr,
               textAlign: TextAlign.center,
               style: GoogleFonts.poppins(
                 color: Colors.white.withValues(alpha: 0.72),
@@ -151,7 +152,7 @@ class _ChannelScreenState extends State<ChannelScreen> {
                 backgroundColor: const Color(0xFF1c73c9),
                 foregroundColor: Colors.white,
               ),
-              child: const Text('Retry'),
+              child: Text('Retry'.tr),
             ),
           ],
         ),
@@ -172,7 +173,7 @@ class _ChannelScreenState extends State<ChannelScreen> {
         ),
         const SizedBox(width: 6),
         Text(
-          'Markets',
+          'Markets'.tr,
           style: GoogleFonts.poppins(
             color: Colors.white,
             fontSize: 28,
@@ -189,7 +190,9 @@ class _ChannelScreenState extends State<ChannelScreen> {
     return GestureDetector(
       onTap: () {
         setState(() => _alertsEnabled = !_alertsEnabled);
-        _showSnackBar(_alertsEnabled ? 'Alerts enabled' : 'Alerts disabled');
+        _showSnackBar(
+          (_alertsEnabled ? 'Alerts enabled' : 'Alerts disabled').tr,
+        );
       },
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
@@ -212,7 +215,7 @@ class _ChannelScreenState extends State<ChannelScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              'Manage Alerts',
+              'Manage Alerts'.tr,
               style: GoogleFonts.poppins(
                 color: Colors.white,
                 fontSize: 14,
@@ -253,25 +256,27 @@ class _ChannelScreenState extends State<ChannelScreen> {
           if (channel.locked && channel.messages.isEmpty) ...[
             const SizedBox(height: 12),
             _lockedPanel(
-              message: 'Unlock this channel to view messages',
-              actionLabel: 'Upgrade to Premium',
+              message: 'Unlock this channel to view messages'.tr,
+              actionLabel: 'Upgrade to Premium'.tr,
             ),
           ] else ...[
             const SizedBox(height: 12),
             _divider(),
             const SizedBox(height: 12),
             if (channel.messages.isEmpty)
-              _emptyCard('No messages in this channel yet.')
+              _emptyCard('No messages in this channel yet.'.tr)
             else
               for (int i = 0; i < channel.messages.length; i++) ...[
                 isAnnouncement
                     ? _messageTile(
-                        label: i == 0 ? '2 days ago' : '5 days ago',
+                        label: i == 0
+                            ? '@count days ago'.trParams({'count': '2'})
+                            : '@count days ago'.trParams({'count': '5'}),
                         message: channel.messages[i],
                         icon: i == 0 ? Icons.campaign : Icons.campaign_outlined,
                       )
                     : _messageTile(
-                        label: 'Today',
+                        label: 'Today'.tr,
                         message: channel.messages[i],
                         icon: Icons.check_circle_outline,
                         iconColor: const Color(0xFF76f89f),
@@ -323,7 +328,9 @@ class _ChannelScreenState extends State<ChannelScreen> {
         ),
         const SizedBox(height: 10),
         _metaRow(
-          left: '${_formatInteger(channel.subscribers)} subscribers',
+          left: '@count subscribers'.trParams({
+            'count': _formatInteger(channel.subscribers),
+          }),
           right: channel.normalizedPriceLabel,
           rightColor: const Color(0xFF3aa6ff),
         ),
@@ -380,7 +387,7 @@ class _ChannelScreenState extends State<ChannelScreen> {
 
   Widget _lockedPanel({required String message, required String actionLabel}) {
     return GestureDetector(
-      onTap: () => _showSnackBar('Upgrade flow coming soon'),
+      onTap: () => _showSnackBar('Upgrade flow coming soon'.tr),
       child: Container(
         width: double.infinity,
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 18),
@@ -629,14 +636,5 @@ int? _readInt(dynamic value) {
 }
 
 String _formatInteger(int value) {
-  final digits = value.toString();
-  final buffer = StringBuffer();
-  for (var i = 0; i < digits.length; i++) {
-    final remaining = digits.length - i;
-    buffer.write(digits[i]);
-    if (remaining > 1 && remaining % 3 == 1) {
-      buffer.write(',');
-    }
-  }
-  return buffer.toString();
+  return NumberFormat.decimalPattern(Get.locale?.languageCode).format(value);
 }

@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:get/get.dart' hide Response;
+import 'package:ifinityfx_maraxofficiel/core/localization/language_controller.dart';
 import 'package:socket_io_client/socket_io_client.dart' as io;
 import '../debug/debug_service.dart';
 import 'refresh_token_manager.dart';

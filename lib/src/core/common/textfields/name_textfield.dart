@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 import '../../constants/app_colors.dart';
 
@@ -74,10 +75,10 @@ class _NameTextfieldState extends State<NameTextfield> {
             // prefixIcon: TextfieldPrefixIcon(assetName: Assets.person),
             prefixIcon: widget.prefiexIcon,
             suffixIcon: widget.suffixIcon,
-            hintText: widget.hintText,
+            hintText: widget.hintText.tr,
             hintStyle: const TextStyle(color: Color(0xFFF3F3F3)),
             hintMaxLines: 1,
-            labelText: widget.labelText,
+            labelText: widget.labelText.tr,
           ),
           onChanged: (value) {
             widget.onChanged(value);

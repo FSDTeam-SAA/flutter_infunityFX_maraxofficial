@@ -1,6 +1,7 @@
-
 import 'package:dio/dio.dart';
 import 'package:flutter/rendering.dart';
+import 'package:get/get.dart';
+import 'package:ifinityfx_maraxofficiel/core/localization/language_controller.dart';
 import 'package:ifinityfx_maraxofficiel/feature/auth/model/refresh_token_request_model.dart';
 
 import '../../utils/helpers/format_response_data.dart';
@@ -15,13 +16,13 @@ base class RefreshTokenResponse {
     required this.accessToken,
     required this.refreshToken,
   });
-
 }
 
 abstract interface class RefreshTokenManagerInterface {
   final String url;
 
   RefreshTokenManagerInterface(this.url);
+
   /// Makes a http call to the relative api to get refresh token. Returns [RefreshTokenResponse]
   /// This gets called by [AuthService] on expire of access-token.
   Future<RefreshTokenResponse> refreshToken({required String refreshToken});
@@ -29,43 +30,57 @@ abstract interface class RefreshTokenManagerInterface {
   Future<bool> isExpiredTokenError({required DioException err});
 }
 
-class RefreshTokenManager implements RefreshTokenManagerInterface{
+class RefreshTokenManager implements RefreshTokenManagerInterface {
   final Dio _dio = Dio();
   final String refreshTokenUrl;
-  RefreshTokenManager( this.refreshTokenUrl,);
+  RefreshTokenManager(this.refreshTokenUrl);
 
   @override
   String get url => refreshTokenUrl;
 
   @override
-  Future<RefreshTokenResponse> refreshToken({required String refreshToken}) async{
-    AuthDebugger().dekhao("Refreshing token with url: $url, refreshToken: $refreshToken");
+  Future<RefreshTokenResponse> refreshToken({
+    required String refreshToken,
+  }) async {
+    AuthDebugger().dekhao(
+      "Refreshing token with url: $url, refreshToken: $refreshToken",
+    );
     final response = await _dio.post(
       url,
       data: RefreshTokenRequestModel(refreshToken: refreshToken).toJson(),
+      options: Options(
+        headers: {
+          'Accept-Language': Get.isRegistered<LanguageController>()
+              ? Get.find<LanguageController>().languageCode
+              : 'en',
+        },
+      ),
     );
     debugPrint("Refresh token response: ${response.data}");
     final data = extractBodyData(response);
     return RefreshTokenResponse(
-      accessToken: data["accessToken"], 
+      accessToken: data["accessToken"],
       refreshToken: data["refreshToken"],
-      data: (data["userId"] != null) ? 
-        {
-          "userId": data["userId"],
-        } : null
+      data: (data["userId"] != null) ? {"userId": data["userId"]} : null,
     );
   }
-  
+
   @override
-  Future<bool> isExpiredTokenError({required DioException err}) async{
-    AuthDebugger().dekhao("isExpiredTokenError: ${err.response?.statusCode} error: ${err.message} ${"\n"} isRefresh: ${err.response?.statusCode == 401 && !_isRefreshRequest(err.requestOptions)}");
-    bool isExpired = err.response?.statusCode == 401 && err.response?.data["message"] == "Invalid or expired token" && !_isRefreshRequest(err.requestOptions);
+  Future<bool> isExpiredTokenError({required DioException err}) async {
+    AuthDebugger().dekhao(
+      "isExpiredTokenError: ${err.response?.statusCode} error: ${err.message} ${"\n"} isRefresh: ${err.response?.statusCode == 401 && !_isRefreshRequest(err.requestOptions)}",
+    );
+    final responseData = err.response?.data;
+    final code = responseData is Map ? responseData['code']?.toString() : null;
+    final isExpired =
+        err.response?.statusCode == 401 &&
+        (code == 'INVALID_TOKEN' || code == 'TOKEN_EXPIRED') &&
+        !_isRefreshRequest(err.requestOptions);
     debugPrint("isExpired: $isExpired");
     return isExpired;
   }
 
-   bool _isRefreshRequest(RequestOptions request) {
+  bool _isRefreshRequest(RequestOptions request) {
     return request.path.contains(url);
   }
 }
-

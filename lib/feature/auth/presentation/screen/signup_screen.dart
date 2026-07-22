@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:ifinityfx_maraxofficiel/core/notifiers/snackbar_notifier.dart';
+import 'package:ifinityfx_maraxofficiel/core/localization/language_selector.dart';
 import 'package:ifinityfx_maraxofficiel/feature/auth/controller/register_controller.dart';
 import 'package:ifinityfx_maraxofficiel/feature/auth/presentation/screen/login_screen.dart';
 import 'package:ifinityfx_maraxofficiel/feature/subscription/presentation/screen/subscription_flow_screen.dart';
@@ -89,42 +90,45 @@ class _SignupScreenState extends State<SignupScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
-                          Align(
-                            alignment: Alignment.centerLeft,
-                            child: _buildBackButton(),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              _buildBackButton(),
+                              const LanguageSelectorButton(),
+                            ],
                           ),
                           SizedBox(height: spacer * 0.5),
                           _buildLogo(logoSize),
                           SizedBox(height: spacer),
                           _buildTitle(),
                           SizedBox(height: spacer * 1.4),
-                          _buildLabel('Name'),
+                          _buildLabel('Name'.tr),
                           SizedBox(height: spacer * 0.5),
                           _buildTextField(
                             controller: _nameController,
-                            hint: 'Enter your Full Name',
+                            hint: 'Enter your Full Name'.tr,
                             icon: Icons.person_outline,
                             fieldHeight: fieldHeight,
                             validator: _validateName,
                             textInputAction: TextInputAction.next,
                           ),
                           SizedBox(height: spacer * 1.2),
-                          _buildLabel('Email'),
+                          _buildLabel('Email'.tr),
                           SizedBox(height: spacer * 0.5),
                           _buildTextField(
                             controller: _emailController,
-                            hint: 'Enter your Email',
+                            hint: 'Enter your Email'.tr,
                             icon: Icons.mail_outline,
                             fieldHeight: fieldHeight,
                             validator: _validateEmail,
                             textInputAction: TextInputAction.next,
                           ),
                           SizedBox(height: spacer * 1.2),
-                          _buildLabel('Phone Number'),
+                          _buildLabel('Phone Number'.tr),
                           SizedBox(height: spacer * 0.5),
                           _buildTextField(
                             controller: _phoneController,
-                            hint: 'Enter your Phone Number',
+                            hint: 'Enter your Phone Number'.tr,
                             icon: Icons.phone_outlined,
                             fieldHeight: fieldHeight,
                             validator: _validatePhone,
@@ -132,11 +136,11 @@ class _SignupScreenState extends State<SignupScreen> {
                             keyboardType: TextInputType.phone,
                           ),
                           SizedBox(height: spacer * 1.2),
-                          _buildLabel('Password'),
+                          _buildLabel('Password'.tr),
                           SizedBox(height: spacer * 0.5),
                           _buildTextField(
                             controller: _passwordController,
-                            hint: 'Enter your Password',
+                            hint: 'Enter your Password'.tr,
                             icon: Icons.lock_outline,
                             fieldHeight: fieldHeight,
                             validator: _validatePassword,
@@ -156,11 +160,11 @@ class _SignupScreenState extends State<SignupScreen> {
                             ),
                           ),
                           SizedBox(height: spacer * 1.2),
-                          _buildLabel('Confirm Password'),
+                          _buildLabel('Confirm Password'.tr),
                           SizedBox(height: spacer * 0.5),
                           _buildTextField(
                             controller: _confirmPasswordController,
-                            hint: 'Confirm a Password',
+                            hint: 'Confirm a Password'.tr,
                             icon: Icons.lock_outline,
                             fieldHeight: fieldHeight,
                             validator: _validateConfirmPassword,
@@ -463,7 +467,7 @@ class _SignupScreenState extends State<SignupScreen> {
             const SizedBox(width: 10),
             Expanded(
               child: Text(
-                'I agree to the Terms and Conditions and Privacy Policy *',
+                'I agree to the Terms and Conditions and Privacy Policy *'.tr,
                 style: GoogleFonts.poppins(
                   color: Colors.white.withOpacity(0.92),
                   fontSize: 15,
@@ -478,7 +482,7 @@ class _SignupScreenState extends State<SignupScreen> {
           Padding(
             padding: EdgeInsets.only(top: fieldHeight * 0.12, left: 4),
             child: Text(
-              'Please accept the terms to continue',
+              'Please accept the terms to continue'.tr,
               style: GoogleFonts.poppins(
                 color: Colors.redAccent.shade100,
                 fontSize: 13,
@@ -520,7 +524,7 @@ class _SignupScreenState extends State<SignupScreen> {
           ),
           onPressed: _submit,
           child: Text(
-            'Sign up',
+            'Sign up'.tr,
             style: GoogleFonts.poppins(
               color: Colors.white,
               fontSize: 20,
@@ -539,7 +543,7 @@ class _SignupScreenState extends State<SignupScreen> {
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         Text(
-          "Don’t have an account? ",
+          "Don’t have an account? ".tr,
           style: GoogleFonts.poppins(
             color: Colors.white.withOpacity(0.9),
             fontSize: 16,
@@ -556,7 +560,7 @@ class _SignupScreenState extends State<SignupScreen> {
               fontWeight: FontWeight.w600,
             ),
           ),
-          child: const Text('Sign in Here'),
+          child: Text('Sign in Here'.tr),
         ),
       ],
     );
@@ -586,39 +590,39 @@ class _SignupScreenState extends State<SignupScreen> {
 
   String? _validateName(String? value) {
     final String name = value?.trim() ?? '';
-    if (name.isEmpty) return 'Name is required';
-    if (name.length < 3) return 'Enter at least 3 characters';
+    if (name.isEmpty) return 'Name is required'.tr;
+    if (name.length < 3) return 'Enter at least 3 characters'.tr;
     return null;
   }
 
   String? _validateEmail(String? value) {
     final String email = value?.trim() ?? '';
-    if (email.isEmpty) return 'Email is required';
+    if (email.isEmpty) return 'Email is required'.tr;
 
     final RegExp regex = RegExp(r'^[\w-.]+@([\w-]+\.)+[\w-]{2,4}$');
-    if (!regex.hasMatch(email)) return 'Enter a valid email';
+    if (!regex.hasMatch(email)) return 'Enter a valid email'.tr;
     return null;
   }
 
   String? _validatePhone(String? value) {
     final String phone = value?.trim() ?? '';
-    if (phone.isEmpty) return 'Phone number is required';
+    if (phone.isEmpty) return 'Phone number is required'.tr;
     final RegExp regex = RegExp(r'^[0-9]{8,}$');
-    if (!regex.hasMatch(phone)) return 'Enter a valid phone number';
+    if (!regex.hasMatch(phone)) return 'Enter a valid phone number'.tr;
     return null;
   }
 
   String? _validatePassword(String? value) {
     final String password = value ?? '';
-    if (password.isEmpty) return 'Password is required';
-    if (password.length < 6) return 'Must be at least 6 characters';
+    if (password.isEmpty) return 'Password is required'.tr;
+    if (password.length < 6) return 'Must be at least 6 characters'.tr;
     return null;
   }
 
   String? _validateConfirmPassword(String? value) {
     final String confirm = value ?? '';
-    if (confirm.isEmpty) return 'Please confirm your password';
-    if (confirm != _passwordController.text) return 'Passwords do not match';
+    if (confirm.isEmpty) return 'Please confirm your password'.tr;
+    if (confirm != _passwordController.text) return 'Passwords do not match'.tr;
     return null;
   }
 

@@ -194,7 +194,7 @@ class _OtpVerifyScreenState extends State<OtpVerifyScreen> {
 
   Widget _buildSubtitle() {
     return Text(
-      'Enter OTP',
+      'Enter OTP'.tr,
       style: GoogleFonts.poppins(
         color: Colors.white,
         fontSize: 24,
@@ -248,10 +248,7 @@ class _OtpVerifyScreenState extends State<OtpVerifyScreen> {
           errorPinTheme: errorPinTheme,
           separatorBuilder: (index) => SizedBox(width: fieldHeight * 0.22),
           validator: _validateOtp,
-          cursor: Container(
-            width: 2,
-            color: AppColors.dark().primaryColor,
-          ),
+          cursor: Container(width: 2, color: AppColors.dark().primaryColor),
         ),
         const SizedBox(height: 8),
       ],
@@ -281,7 +278,7 @@ class _OtpVerifyScreenState extends State<OtpVerifyScreen> {
               fontWeight: FontWeight.w700,
             ),
           ),
-          child: const Text('RESEND OTP'),
+          child: Text('RESEND OTP'.tr),
         ),
       ],
     );
@@ -317,7 +314,7 @@ class _OtpVerifyScreenState extends State<OtpVerifyScreen> {
           ),
           onPressed: _submit,
           child: Text(
-            'Verify Now',
+            'Verify Now'.tr,
             style: GoogleFonts.poppins(
               color: Colors.white,
               fontSize: 20,
@@ -351,14 +348,12 @@ class _OtpVerifyScreenState extends State<OtpVerifyScreen> {
 
   Future<void> _resendOtp() async {
     _forgetPasswordController.email = widget.email;
-    await _forgetPasswordController.sendForgetPasswordRequest(
-      onSuccess: () {},
-    );
+    await _forgetPasswordController.sendForgetPasswordRequest(onSuccess: () {});
   }
 
   String? _validateOtp(String? value) {
     final String code = value?.trim() ?? '';
-    if (code.length != 6) return 'Enter 6 digit code';
+    if (code.length != 6) return 'Enter 6 digit code'.tr;
     return null;
   }
 

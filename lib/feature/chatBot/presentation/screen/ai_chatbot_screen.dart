@@ -10,6 +10,7 @@ import 'package:ifinityfx_maraxofficiel/feature/chatBot/implement/ai_chat_interf
 import 'package:ifinityfx_maraxofficiel/feature/chatBot/interface/ai_chat_interface.dart';
 import 'package:ifinityfx_maraxofficiel/feature/chatBot/model/ai_chat_model.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:intl/intl.dart';
 
 class AiChatbotScreen extends StatefulWidget {
   const AiChatbotScreen({super.key});
@@ -117,7 +118,8 @@ class _AiChatbotScreenState extends State<AiChatbotScreen> {
       if (!mounted) return;
       setState(() {
         _isInitialLoading = false;
-        _loadError = 'AI chat service is unavailable. Please restart the app.';
+        _loadError =
+            'AI chat service is unavailable. Please restart the app.'.tr;
       });
       return;
     }
@@ -199,7 +201,7 @@ class _AiChatbotScreenState extends State<AiChatbotScreen> {
           setState(() {
             _isInitialLoading = false;
             if (surfaceError) {
-              _loadError = 'Unable to load this AI chat.';
+              _loadError = 'Unable to load this AI chat.'.tr;
             }
           });
           return;
@@ -250,18 +252,19 @@ class _AiChatbotScreenState extends State<AiChatbotScreen> {
     }
 
     final message = typedMessage.isEmpty
-        ? 'Please analyze this image.'
+        ? 'Please analyze this image.'.tr
         : typedMessage;
     final displayMessage = hasImage
         ? typedMessage.isEmpty
-              ? '[Image attached]'
-              : '$typedMessage\n[Image attached]'
+              ? '[Image attached]'.tr
+              : '$typedMessage\n${'[Image attached]'.tr}'
         : typedMessage;
 
     final chatInterface = _chatInterface;
     if (chatInterface == null) {
       setState(() {
-        _sendError = 'AI chat service is unavailable. Please restart the app.';
+        _sendError =
+            'AI chat service is unavailable. Please restart the app.'.tr;
         _lastFailedMessage = message;
         _lastFailedImagePath = imagePath;
       });
@@ -391,7 +394,7 @@ class _AiChatbotScreenState extends State<AiChatbotScreen> {
                     color: Color(0xFF7fb3ff),
                   ),
                   title: Text(
-                    'Take Photo',
+                    'Take Photo'.tr,
                     style: GoogleFonts.poppins(color: Colors.white),
                   ),
                   onTap: () {
@@ -405,7 +408,7 @@ class _AiChatbotScreenState extends State<AiChatbotScreen> {
                     color: Color(0xFF7fb3ff),
                   ),
                   title: Text(
-                    'Choose from Gallery',
+                    'Choose from Gallery'.tr,
                     style: GoogleFonts.poppins(color: Colors.white),
                   ),
                   onTap: () {
@@ -468,7 +471,7 @@ class _AiChatbotScreenState extends State<AiChatbotScreen> {
         ),
         _HeaderIconButton(
           icon: Icons.history_rounded,
-          tooltip: 'Chat history',
+          tooltip: 'Chat history'.tr,
           onTap: _openHistory,
         ),
         const SizedBox(width: 10),
@@ -510,9 +513,9 @@ class _AiChatbotScreenState extends State<AiChatbotScreen> {
           const SizedBox(height: 18),
           _StatePanel(
             icon: Icons.warning_amber_rounded,
-            title: 'Could not load AI chat',
+            title: 'Could not load AI chat'.tr,
             message: _loadError!,
-            actionLabel: 'Retry',
+            actionLabel: 'Retry'.tr,
             onAction: _loadInitialChat,
           ),
         ],
@@ -538,7 +541,7 @@ class _AiChatbotScreenState extends State<AiChatbotScreen> {
       if (_sendError != null) ...[
         const SizedBox(height: 24),
         _InlineError(
-          message: _sendError ?? 'Something went wrong.',
+          message: _sendError ?? 'Something went wrong.'.tr,
           onRetry: _retryLastMessage,
         ),
       ],
@@ -586,7 +589,7 @@ class _AiChatbotScreenState extends State<AiChatbotScreen> {
             children: [
               _ComposerIconButton(
                 icon: Icons.camera_alt_outlined,
-                tooltip: 'Upload image',
+                tooltip: 'Upload image'.tr,
                 enabled: !_isSending && !_isInitialLoading,
                 onTap: _openImagePicker,
               ),
@@ -610,11 +613,13 @@ class _AiChatbotScreenState extends State<AiChatbotScreen> {
                     ),
                     cursorColor: const Color(0xFF11B7FF),
                     decoration: InputDecoration(
-                      hintText: _isSending
-                          ? 'Waiting for AI response...'
-                          : _pickedImage == null
-                          ? 'Ask me anything about trading...'
-                          : 'Add a message for this image...',
+                      hintText:
+                          (_isSending
+                                  ? 'Waiting for AI response...'
+                                  : _pickedImage == null
+                                  ? 'Ask me anything about trading...'
+                                  : 'Add a message for this image...')
+                              .tr,
                       hintStyle: GoogleFonts.poppins(
                         color: Colors.white.withValues(alpha: 0.58),
                         fontSize: 13,
@@ -644,7 +649,7 @@ class _AiChatbotScreenState extends State<AiChatbotScreen> {
                       !_isInitialLoading;
                   return _ComposerIconButton(
                     icon: Icons.send_rounded,
-                    tooltip: 'Send',
+                    tooltip: 'Send'.tr,
                     enabled: canSend,
                     isBusy: _isSending,
                     onTap: () => _handleSend(_messageController.text),
@@ -708,7 +713,8 @@ class _WelcomeCard extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
       decoration: _chatPanelDecoration(radius: 14),
       child: Text(
-        '👋 Hello! I am your AI trading assistant.\nHow can I help you today?',
+        '👋 Hello! I am your AI trading assistant.\nHow can I help you today?'
+            .tr,
         style: GoogleFonts.poppins(
           color: Colors.white,
           fontSize: 15.5,
@@ -862,7 +868,7 @@ class _SuggestionPanel extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Quick suggestions:',
+            'Quick suggestions:'.tr,
             style: GoogleFonts.poppins(
               color: Colors.white,
               fontSize: 18,
@@ -876,9 +882,9 @@ class _SuggestionPanel extends StatelessWidget {
             children: [
               for (final suggestion in suggestions)
                 _SuggestionChip(
-                  text: suggestion,
+                  text: suggestion.tr,
                   enabled: enabled,
-                  onTap: () => onSuggestionTap(suggestion),
+                  onTap: () => onSuggestionTap(suggestion.tr),
                 ),
             ],
           ),
@@ -945,7 +951,7 @@ class _ChatBubble extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Quick suggestions:',
+                'Quick suggestions:'.tr,
                 style: GoogleFonts.poppins(
                   color: Colors.white,
                   fontSize: 18,
@@ -1180,7 +1186,9 @@ class _ImageAttachmentPreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fileName = image.name.trim().isEmpty ? 'Selected image' : image.name;
+    final fileName = image.name.trim().isEmpty
+        ? 'Selected image'.tr
+        : image.name;
 
     return Container(
       width: double.infinity,
@@ -1224,7 +1232,7 @@ class _ImageAttachmentPreview extends StatelessWidget {
             ),
           ),
           IconButton(
-            tooltip: 'Remove image',
+            tooltip: 'Remove image'.tr,
             onPressed: onRemove,
             icon: const Icon(Icons.close, color: Colors.white70, size: 20),
           ),
@@ -1274,7 +1282,7 @@ class _InlineError extends StatelessWidget {
           TextButton(
             onPressed: onRetry,
             child: Text(
-              'Retry',
+              'Retry'.tr,
               style: GoogleFonts.poppins(
                 color: const Color(0xFF31D6C8),
                 fontWeight: FontWeight.w700,
@@ -1398,7 +1406,7 @@ class _HistorySheet extends StatelessWidget {
           Row(
             children: [
               Text(
-                'AI chat history',
+                'AI chat history'.tr,
                 style: GoogleFonts.poppins(
                   color: Colors.white,
                   fontSize: 18,
@@ -1420,7 +1428,7 @@ class _HistorySheet extends StatelessWidget {
               padding: const EdgeInsets.symmetric(vertical: 28),
               child: Center(
                 child: Text(
-                  'No saved AI chats yet',
+                  'No saved AI chats yet'.tr,
                   style: GoogleFonts.poppins(
                     color: Colors.white.withValues(alpha: 0.68),
                     fontSize: 14,
@@ -1511,7 +1519,7 @@ class _HistorySheet extends StatelessWidget {
 
   String _formatHistoryDate(BuildContext context, DateTime? value) {
     if (value == null) {
-      return 'No date';
+      return 'No date'.tr;
     }
     final local = value.toLocal();
     final now = DateTime.now();
@@ -1522,7 +1530,7 @@ class _HistorySheet extends StatelessWidget {
     if (isToday) {
       return TimeOfDay.fromDateTime(local).format(context);
     }
-    return '${local.day}/${local.month}/${local.year}';
+    return DateFormat.yMd(Get.locale?.languageCode).format(local);
   }
 }
 

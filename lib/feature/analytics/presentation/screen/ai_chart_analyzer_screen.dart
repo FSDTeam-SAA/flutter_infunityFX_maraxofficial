@@ -68,7 +68,7 @@ class _AiChartAnalyzerScreenState extends State<AiChartAnalyzerScreen> {
                 _buildHeader(),
                 const SizedBox(height: 18),
                 Text(
-                  'AI Chart Analyzer',
+                  'AI Chart Analyzer'.tr,
                   style: GoogleFonts.poppins(
                     color: Colors.white,
                     fontSize: 24,
@@ -80,7 +80,7 @@ class _AiChartAnalyzerScreenState extends State<AiChartAnalyzerScreen> {
                   children: [
                     Expanded(
                       child: _primaryAction(
-                        label: 'Take Photo',
+                        label: 'Take Photo'.tr,
                         icon: Icons.camera_alt_outlined,
                         onTap: () => _pick(ImageSource.camera),
                       ),
@@ -88,7 +88,7 @@ class _AiChartAnalyzerScreenState extends State<AiChartAnalyzerScreen> {
                     const SizedBox(width: 12),
                     Expanded(
                       child: _primaryAction(
-                        label: 'From Gallery',
+                        label: 'From Gallery'.tr,
                         icon: Icons.image_outlined,
                         onTap: () => _pick(ImageSource.gallery),
                       ),
@@ -103,7 +103,7 @@ class _AiChartAnalyzerScreenState extends State<AiChartAnalyzerScreen> {
                 _buildResultCard(),
                 const SizedBox(height: 18),
                 Text(
-                  'Analysis History',
+                  'Analysis History'.tr,
                   style: GoogleFonts.poppins(
                     color: Colors.white,
                     fontSize: 20,
@@ -133,13 +133,13 @@ class _AiChartAnalyzerScreenState extends State<AiChartAnalyzerScreen> {
     if (_historyError != null) {
       return _stateMessage(
         _historyError!,
-        actionLabel: 'Retry',
+        actionLabel: 'Retry'.tr,
         onTap: _loadHistory,
       );
     }
 
     if (_history.isEmpty) {
-      return _stateMessage('No chart analysis history yet');
+      return _stateMessage('No chart analysis history yet'.tr);
     }
 
     return Column(children: _history.map(_historyTile).toList());
@@ -395,7 +395,7 @@ class _AiChartAnalyzerScreenState extends State<AiChartAnalyzerScreen> {
           ),
           const SizedBox(height: 10),
           Text(
-            'Drag the frame and resize grip to focus the chart area',
+            'Drag the frame and resize grip to focus the chart area'.tr,
             style: GoogleFonts.poppins(
               color: Colors.white.withValues(alpha: 0.75),
               fontSize: 14,
@@ -443,7 +443,7 @@ class _AiChartAnalyzerScreenState extends State<AiChartAnalyzerScreen> {
                     ),
                     const SizedBox(width: 10),
                     Text(
-                      'Analyzing…',
+                      'Analyzing…'.tr,
                       style: GoogleFonts.poppins(
                         color: Colors.white,
                         fontWeight: FontWeight.w700,
@@ -457,7 +457,7 @@ class _AiChartAnalyzerScreenState extends State<AiChartAnalyzerScreen> {
                     const Icon(Icons.auto_graph, color: Colors.white),
                     const SizedBox(width: 10),
                     Text(
-                      'Analyze Chart',
+                      'Analyze Chart'.tr,
                       style: GoogleFonts.poppins(
                         color: Colors.white,
                         fontSize: 16,
@@ -499,7 +499,7 @@ class _AiChartAnalyzerScreenState extends State<AiChartAnalyzerScreen> {
           Row(
             children: [
               Text(
-                'Analysis Result',
+                'Analysis Result'.tr,
                 style: GoogleFonts.poppins(
                   color: Colors.white,
                   fontSize: 18,
@@ -509,14 +509,16 @@ class _AiChartAnalyzerScreenState extends State<AiChartAnalyzerScreen> {
               const Spacer(),
               if (result != null)
                 _pill(
-                  '${(result.confidence * 100).toStringAsFixed(0)}% Confidence',
+                  '@value% Confidence'.trParams({
+                    'value': (result.confidence * 100).toStringAsFixed(0),
+                  }),
                 ),
             ],
           ),
           if (result == null) ...[
             const SizedBox(height: 14),
             Text(
-              'Import a chart and run analysis to see the live result.',
+              'Import a chart and run analysis to see the live result.'.tr,
               style: GoogleFonts.poppins(
                 color: Colors.white.withValues(alpha: 0.72),
                 fontWeight: FontWeight.w500,
@@ -528,9 +530,9 @@ class _AiChartAnalyzerScreenState extends State<AiChartAnalyzerScreen> {
             const SizedBox(height: 12),
             Row(
               children: [
-                _metaTile('Asset', result.asset),
+                _metaTile('Asset'.tr, result.asset),
                 const SizedBox(width: 18),
-                _metaTile('Timeframe', result.timeframe),
+                _metaTile('Timeframe'.tr, result.timeframe),
               ],
             ),
             const SizedBox(height: 12),
@@ -540,12 +542,12 @@ class _AiChartAnalyzerScreenState extends State<AiChartAnalyzerScreen> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 _valueRow(
-                  'Stop Loss',
+                  'Stop Loss'.tr,
                   _formatPrice(result.stopLoss),
                   color: Colors.redAccent.shade200,
                 ),
                 _valueRow(
-                  'Take Profit',
+                  'Take Profit'.tr,
                   _formatPrice(result.takeProfit),
                   color: const Color(0xFF6add7e),
                 ),
@@ -555,12 +557,12 @@ class _AiChartAnalyzerScreenState extends State<AiChartAnalyzerScreen> {
             Row(
               children: [
                 _valueRow(
-                  'Risk:Ratio',
+                  'Risk:Ratio'.tr,
                   '1:${(1 / result.rr).toStringAsFixed(1)}',
                 ),
                 const Spacer(),
                 _valueRow(
-                  'Risk Level',
+                  'Risk Level'.tr,
                   result.riskLevel,
                   color: Colors.amber.shade300,
                 ),
@@ -580,7 +582,7 @@ class _AiChartAnalyzerScreenState extends State<AiChartAnalyzerScreen> {
         ? const Color(0xFF1f9d50)
         : const Color(0xFFb5333e);
     final Color end = isBuy ? const Color(0xFF0e7b3b) : const Color(0xFF7c1a2e);
-    final String label = isBuy ? 'BUY SIGNAL' : 'SELL SIGNAL';
+    final String label = (isBuy ? 'BUY SIGNAL' : 'SELL SIGNAL').tr;
 
     return Container(
       width: double.infinity,
@@ -613,7 +615,7 @@ class _AiChartAnalyzerScreenState extends State<AiChartAnalyzerScreen> {
                   ),
                 ),
                 Text(
-                  'Short term',
+                  'Short term'.tr,
                   style: GoogleFonts.poppins(
                     color: Colors.white.withValues(alpha: 0.85),
                     fontWeight: FontWeight.w500,
@@ -647,7 +649,7 @@ class _AiChartAnalyzerScreenState extends State<AiChartAnalyzerScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Standard Plan: 1/1 analysis used this week',
+                  'Standard Plan: 1/1 analysis used this week'.tr,
                   style: GoogleFonts.poppins(
                     color: Colors.white.withValues(alpha: 0.9),
                     fontSize: 13,
@@ -656,7 +658,7 @@ class _AiChartAnalyzerScreenState extends State<AiChartAnalyzerScreen> {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'Upgrade to Premium 🔒',
+                  'Upgrade to Premium 🔒'.tr,
                   style: GoogleFonts.poppins(
                     color: Colors.white,
                     fontWeight: FontWeight.w700,
@@ -726,7 +728,7 @@ class _AiChartAnalyzerScreenState extends State<AiChartAnalyzerScreen> {
                   border: Border.all(color: pillColor.withValues(alpha: 0.4)),
                 ),
                 child: Text(
-                  isBuy ? 'Buy' : 'Sell',
+                  (isBuy ? 'Buy' : 'Sell').tr,
                   style: GoogleFonts.poppins(
                     color: pillColor,
                     fontWeight: FontWeight.w700,
@@ -747,7 +749,7 @@ class _AiChartAnalyzerScreenState extends State<AiChartAnalyzerScreen> {
             const SizedBox(width: 8),
             IconButton(
               visualDensity: VisualDensity.compact,
-              tooltip: 'Delete analysis',
+              tooltip: 'Delete analysis'.tr,
               onPressed: () => _deleteHistory(result),
               icon: Icon(
                 Icons.delete_outline,
@@ -903,7 +905,7 @@ class _AiChartAnalyzerScreenState extends State<AiChartAnalyzerScreen> {
 
   Future<void> _analyze() async {
     if (_pickedImage == null) {
-      _showMessage('Add a chart first to analyze');
+      _showMessage('Add a chart first to analyze'.tr);
       return;
     }
     setState(() => _isAnalyzing = true);
@@ -932,11 +934,11 @@ class _AiChartAnalyzerScreenState extends State<AiChartAnalyzerScreen> {
         }
       });
       _showMessage(
-        _readResponseMessage(response.data, 'Chart analysis complete'),
+        _readResponseMessage(response.data, 'Chart analysis complete'.tr),
       );
     } catch (error) {
       if (!mounted) return;
-      _showMessage(_readErrorMessage(error, 'Chart analysis failed'));
+      _showMessage(_readErrorMessage(error, 'Chart analysis failed'.tr));
     } finally {
       if (mounted) {
         setState(() => _isAnalyzing = false);
@@ -963,7 +965,7 @@ class _AiChartAnalyzerScreenState extends State<AiChartAnalyzerScreen> {
     } catch (error) {
       if (!mounted) return;
       setState(() {
-        _historyError = _readErrorMessage(error, 'Unable to load history');
+        _historyError = _readErrorMessage(error, 'Unable to load history'.tr);
       });
     } finally {
       if (mounted) {
@@ -985,10 +987,10 @@ class _AiChartAnalyzerScreenState extends State<AiChartAnalyzerScreen> {
           _activeResult = null;
         }
       });
-      _showMessage('Analysis deleted');
+      _showMessage('Analysis deleted'.tr);
     } catch (error) {
       if (!mounted) return;
-      _showMessage(_readErrorMessage(error, 'Delete failed'));
+      _showMessage(_readErrorMessage(error, 'Delete failed'.tr));
     }
   }
 

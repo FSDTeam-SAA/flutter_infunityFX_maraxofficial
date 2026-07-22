@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:ifinityfx_maraxofficiel/core/constants/api_endpoints.dart';
 import 'package:ifinityfx_maraxofficiel/core/services/app_pigeon/app_pigeon.dart';
+import 'package:intl/intl.dart';
 
 class MarketScreen extends StatefulWidget {
   const MarketScreen({super.key});
@@ -116,8 +117,8 @@ class _MarketScreenState extends State<MarketScreen> {
                       if (stories.isEmpty)
                         _emptyCard(
                           _tabIndex == 0
-                              ? 'No market news available yet.'
-                              : 'No economic calendar events available yet.',
+                              ? 'No market news available yet.'.tr
+                              : 'No economic calendar events available yet.'.tr,
                         )
                       else
                         ...stories.map(_storyCard),
@@ -142,7 +143,7 @@ class _MarketScreenState extends State<MarketScreen> {
             const Icon(Icons.query_stats, color: Color(0xFF7FE6FF), size: 44),
             const SizedBox(height: 14),
             Text(
-              'Analysis data could not load',
+              'Analysis data could not load'.tr,
               textAlign: TextAlign.center,
               style: GoogleFonts.poppins(
                 color: Colors.white,
@@ -152,7 +153,7 @@ class _MarketScreenState extends State<MarketScreen> {
             ),
             const SizedBox(height: 8),
             Text(
-              'Check the backend connection and try again.',
+              'Check the backend connection and try again.'.tr,
               textAlign: TextAlign.center,
               style: GoogleFonts.poppins(
                 color: Colors.white.withValues(alpha: 0.72),
@@ -171,7 +172,7 @@ class _MarketScreenState extends State<MarketScreen> {
                 backgroundColor: const Color(0xFF1c73c9),
                 foregroundColor: Colors.white,
               ),
-              child: const Text('Retry'),
+              child: Text('Retry'.tr),
             ),
           ],
         ),
@@ -183,7 +184,7 @@ class _MarketScreenState extends State<MarketScreen> {
     return Row(
       children: [
         Text(
-          'Analysis',
+          'Analysis'.tr,
           style: GoogleFonts.poppins(
             color: Colors.white,
             fontSize: 28,
@@ -192,7 +193,7 @@ class _MarketScreenState extends State<MarketScreen> {
         ),
         const Spacer(),
         _pillButton(
-          label: 'Enable Alerts',
+          label: 'Enable Alerts'.tr,
           icon: Icons.notifications_active_outlined,
           selected: _alertsEnabled,
           onTap: () {
@@ -200,7 +201,7 @@ class _MarketScreenState extends State<MarketScreen> {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content: Text(
-                  _alertsEnabled ? 'Alerts enabled' : 'Alerts disabled',
+                  (_alertsEnabled ? 'Alerts enabled' : 'Alerts disabled').tr,
                   style: GoogleFonts.poppins(fontWeight: FontWeight.w600),
                 ),
               ),
@@ -216,7 +217,7 @@ class _MarketScreenState extends State<MarketScreen> {
       children: [
         Expanded(
           child: _pillButton(
-            label: 'News Feed',
+            label: 'News Feed'.tr,
             selected: _tabIndex == 0,
             onTap: () => setState(() => _tabIndex = 0),
           ),
@@ -224,7 +225,7 @@ class _MarketScreenState extends State<MarketScreen> {
         const SizedBox(width: 12),
         Expanded(
           child: _pillButton(
-            label: 'Economic Calendar',
+            label: 'Economic Calendar'.tr,
             compactText: true,
             selected: _tabIndex == 1,
             onTap: () => setState(() => _tabIndex = 1),
@@ -258,7 +259,7 @@ class _MarketScreenState extends State<MarketScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Weekly Market Summary',
+            'Weekly Market Summary'.tr,
             style: GoogleFonts.poppins(
               color: Colors.white,
               fontSize: 18,
@@ -268,7 +269,7 @@ class _MarketScreenState extends State<MarketScreen> {
           const SizedBox(height: 12),
           if (summary.isEmpty)
             Text(
-              'No summary available yet.',
+              'No summary available yet.'.tr,
               style: GoogleFonts.poppins(
                 color: Colors.white.withValues(alpha: 0.82),
                 fontSize: 14,
@@ -610,22 +611,27 @@ double? _readDouble(dynamic value) {
 }
 
 String _formatPercent(double value) {
-  return '${value >= 0 ? '+' : ''}${value.toStringAsFixed(1)}%';
+  final formatted = NumberFormat('0.0', Get.locale?.languageCode).format(value);
+  return '${value >= 0 ? '+' : ''}$formatted%';
 }
 
 String _timeAgo(dynamic publishedAt) {
   final parsed = DateTime.tryParse(publishedAt?.toString() ?? '');
   if (parsed == null) {
-    return 'Recently';
+    return 'Recently'.tr;
   }
   final difference = DateTime.now().difference(parsed);
   if (difference.inMinutes < 60) {
-    return '${difference.inMinutes.clamp(1, 59)} minutes ago';
+    return '@count minutes ago'.trParams({
+      'count': difference.inMinutes.clamp(1, 59).toString(),
+    });
   }
   if (difference.inHours < 24) {
-    return '${difference.inHours} hours ago';
+    return '@count hours ago'.trParams({
+      'count': difference.inHours.toString(),
+    });
   }
-  return '${difference.inDays} days ago';
+  return '@count days ago'.trParams({'count': difference.inDays.toString()});
 }
 
 Color _sentimentColor(String sentiment) {

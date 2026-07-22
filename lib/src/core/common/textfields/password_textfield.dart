@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 import '../../constants/assets.dart';
 import 'textfield_prefix_icon.dart';
@@ -84,8 +85,8 @@ class _PasswordTextfieldState extends State<PasswordTextfield> {
                     ),
             ),
             //alignLabelWithHint: true,
-            hintText: widget.hintText,
-            label: Text(widget.labelText),
+            hintText: widget.hintText.tr,
+            label: Text(widget.labelText.tr),
           ),
           onChanged: (value) {
             _formKey.currentState!.validate();

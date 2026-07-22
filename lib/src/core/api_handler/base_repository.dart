@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
+import 'package:get/get.dart' hide Response;
 
 import '../services/debug/debug_service.dart';
 import 'exceptions.dart';
@@ -18,7 +19,7 @@ base class BaseRepository {
       return Left(
         DataCRUDFailure(
           failure: Failure.severFailure,
-          fullError: 'Server failed!',
+          fullError: 'Server failed!'.tr,
         ),
       );
     } on NoDataException catch (e) {
@@ -29,7 +30,7 @@ base class BaseRepository {
       return Left(
         DataCRUDFailure(
           failure: Failure.socketFailure,
-          fullError: 'Internet connection failed!',
+          fullError: 'Internet connection failed!'.tr,
         ),
       );
     } on DioException catch (e) {
@@ -42,28 +43,31 @@ base class BaseRepository {
           return Left(
             DataCRUDFailure(
               failure: Failure.timeout,
-              fullError: 'Connection timeout! Make sure internet is connected!',
+              fullError:
+                  'Connection timeout! Make sure internet is connected!'.tr,
             ),
           );
         case DioExceptionType.receiveTimeout:
           return Left(
             DataCRUDFailure(
               failure: Failure.timeout,
-              fullError: 'Connection timeout! Make sure internet is connected!',
+              fullError:
+                  'Connection timeout! Make sure internet is connected!'.tr,
             ),
           );
         case DioExceptionType.sendTimeout:
           return Left(
             DataCRUDFailure(
               failure: Failure.timeout,
-              fullError: 'Connection timeout! Make sure internet is connected!',
+              fullError:
+                  'Connection timeout! Make sure internet is connected!'.tr,
             ),
           );
         case DioExceptionType.cancel:
           return Left(
             DataCRUDFailure(
               failure: Failure.unknownFailure,
-              uiMessage: "Request cancelled!",
+              uiMessage: "Request cancelled!".tr,
               fullError: 'Some error occured. ${'\n'} Error: ${e.toString()}',
             ),
           );
@@ -71,7 +75,8 @@ base class BaseRepository {
           return Left(
             DataCRUDFailure(
               failure: Failure.unknownFailure,
-              uiMessage: e.response?.data["message"] ?? "Some error occured.",
+              uiMessage:
+                  e.response?.data["message"] ?? "Some error occured.".tr,
               fullError: 'Some error occured. ${'\n'} Error: ${e.toString()}',
             ),
           );
@@ -83,7 +88,7 @@ base class BaseRepository {
       return Left(
         DataCRUDFailure(
           failure: Failure.unknownFailure,
-          uiMessage: 'Some error occured.',
+          uiMessage: 'Some error occured.'.tr,
           fullError: "Some error occured. ${'\n'} Error: ${e.toString()}",
         ),
       );
@@ -101,7 +106,7 @@ base class BaseRepository {
       return Left(
         DataCRUDFailure(
           failure: Failure.socketFailure,
-          fullError: 'Internet connection failed!',
+          fullError: 'Internet connection failed!'.tr,
         ),
       );
     } catch (e) {
@@ -118,10 +123,15 @@ base class BaseRepository {
     return response.data["data"];
   }
 
-  String? extractSuccessMessage(Response<dynamic> response, {Debugger? debugger}){
+  String? extractSuccessMessage(
+    Response<dynamic> response, {
+    Debugger? debugger,
+  }) {
     debugger?.dekhao(response);
     try {
-      return (response.data["success"] as bool) == true ? response.data["message"] as String : null;
+      return (response.data["success"] as bool) == true
+          ? response.data["message"] as String
+          : null;
     } catch (e) {
       debugger?.dekhao("Error from parsing success message: $e");
       return null;

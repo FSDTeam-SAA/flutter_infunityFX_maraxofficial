@@ -3,6 +3,7 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:get/get.dart';
 import 'package:ifinityfx_maraxofficiel/feature/academy/presentation/screen/academy_screen.dart';
 import 'package:ifinityfx_maraxofficiel/feature/analytics/presentation/screen/ai_chart_analyzer_screen.dart';
 import 'package:ifinityfx_maraxofficiel/feature/chatBot/presentation/screen/ai_chatbot_screen.dart';
@@ -369,7 +370,7 @@ class _PlaceholderPage extends StatelessWidget {
       ),
       child: Center(
         child: Text(
-          '$title Screen',
+          '@title Screen'.trParams({'title': title.tr}),
           style: GoogleFonts.poppins(
             color: Colors.white,
             fontSize: 20,

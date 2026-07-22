@@ -9,10 +9,10 @@ import '../model/verify_email_request_model.dart';
 class VerifyEmailController extends ChangeNotifier {
   final ProcessStatusNotifier processStatusNotifier = ProcessStatusNotifier();
   final SnackbarNotifier snackbarNotifier;
-  
+
   String _email = '';
   String _otp = '';
-  
+
   String get email => _email;
   String get otp => _otp;
 
@@ -46,36 +46,33 @@ class VerifyEmailController extends ChangeNotifier {
     }
   }
 
-  Future<void> verifyEmail({
-    required VoidCallback onSuccess,
-  }) async {
+  Future<void> verifyEmail({required VoidCallback onSuccess}) async {
     if (!canVerify()) {
-      snackbarNotifier.notifyError(message: 'Please enter email and valid OTP');
+      snackbarNotifier.notifyError(
+        message: 'Please enter email and valid OTP'.tr,
+      );
       return;
     }
 
     processStatusNotifier.setLoading();
-    
+
     await Future.delayed(const Duration(milliseconds: 500));
-    
+
     await Get.find<AuthInterface>()
         .verifyEmail(
-          param: VerifyEmailRequestModel(
-            email: email,
-            otp: otp,
-          ),
+          param: VerifyEmailRequestModel(email: email, otp: otp),
         )
         .then((result) {
-      handleFold(
-        either: result,
-        processStatusNotifier: processStatusNotifier,
-        successSnackbarNotifier: snackbarNotifier,
-        errorSnackbarNotifier: snackbarNotifier,
-        onSuccess: (_) {
-          onSuccess();
-        },
-      );
-    });
+          handleFold(
+            either: result,
+            processStatusNotifier: processStatusNotifier,
+            successSnackbarNotifier: snackbarNotifier,
+            errorSnackbarNotifier: snackbarNotifier,
+            onSuccess: (_) {
+              onSuccess();
+            },
+          );
+        });
   }
 
   @override

@@ -54,28 +54,28 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                 constraints: const BoxConstraints(maxWidth: 520),
                 child: Column(
                   children: [
-                    const _ScreenHeader(title: 'Change Password'),
+                    _ScreenHeader(title: 'Change Password'.tr),
                     const SizedBox(height: 24),
                     _OutlinedInputField(
                       controller: _currentController,
-                      hintText: 'Current Password',
+                      hintText: 'Current Password'.tr,
                       obscureText: true,
                     ),
                     const SizedBox(height: 16),
                     _OutlinedInputField(
                       controller: _newController,
-                      hintText: 'New Password',
+                      hintText: 'New Password'.tr,
                       obscureText: true,
                     ),
                     const SizedBox(height: 16),
                     _OutlinedInputField(
                       controller: _confirmController,
-                      hintText: 'Confirm New Password',
+                      hintText: 'Confirm New Password'.tr,
                       obscureText: true,
                     ),
                     const SizedBox(height: 20),
                     _PrimaryButton(
-                      label: _isSaving ? 'Saving...' : 'Save',
+                      label: _isSaving ? 'Saving...'.tr : 'Save'.tr,
                       onTap: _isSaving
                           ? null
                           : () async {
@@ -89,14 +89,14 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                                   confirm.isEmpty) {
                                 _showMessage(
                                   context,
-                                  'Please complete all password fields.',
+                                  'Please complete all password fields.'.tr,
                                 );
                                 return;
                               }
                               if (next != confirm) {
                                 _showMessage(
                                   context,
-                                  'New passwords do not match.',
+                                  'New passwords do not match.'.tr,
                                 );
                                 return;
                               }
@@ -136,7 +136,10 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
           ? Map<String, dynamic>.from(response.data as Map)
           : <String, dynamic>{};
       if (!mounted) return;
-      _showMessage(context, body['message']?.toString() ?? 'Password changed.');
+      _showMessage(
+        context,
+        body['message']?.toString() ?? 'Password changed.'.tr,
+      );
       Navigator.of(context).pop(true);
     } catch (error) {
       if (!mounted) return;
@@ -154,9 +157,9 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
       if (data is Map && data['message'] != null) {
         return data['message'].toString();
       }
-      return error.message ?? 'Could not change password.';
+      return error.message ?? 'Could not change password.'.tr;
     }
-    return 'Could not change password.';
+    return 'Could not change password.'.tr;
   }
 }
 

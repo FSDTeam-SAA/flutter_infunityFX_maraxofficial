@@ -69,7 +69,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 constraints: const BoxConstraints(maxWidth: 520),
                 child: Column(
                   children: [
-                    const _ScreenHeader(title: 'Edit Profile'),
+                    _ScreenHeader(title: 'Edit Profile'.tr),
                     const SizedBox(height: 22),
                     Center(
                       child: Stack(
@@ -135,13 +135,13 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     const SizedBox(height: 28),
                     _OutlinedInputField(
                       controller: _nameController,
-                      hintText: 'Enter your name',
-                      prefixText: 'Name: ',
+                      hintText: 'Enter your name'.tr,
+                      prefixText: 'Name: '.tr,
                       textInputAction: TextInputAction.done,
                     ),
                     const SizedBox(height: 18),
                     _PrimaryButton(
-                      label: _isSaving ? 'Saving...' : 'Save',
+                      label: _isSaving ? 'Saving...'.tr : 'Save'.tr,
                       onTap: _isSaving
                           ? null
                           : () async {
@@ -149,7 +149,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                               if (name.isEmpty) {
                                 _showMessage(
                                   context,
-                                  'Please enter your name.',
+                                  'Please enter your name.'.tr,
                                 );
                                 return;
                               }
@@ -188,7 +188,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       if (!mounted) return;
       _showMessage(
         context,
-        body['message']?.toString() ?? 'Profile updated successfully.',
+        body['message']?.toString() ?? 'Profile updated successfully.'.tr,
       );
       Navigator.of(context).pop(true);
     } catch (error) {
@@ -207,9 +207,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       if (data is Map && data['message'] != null) {
         return data['message'].toString();
       }
-      return error.message ?? 'Could not update profile.';
+      return error.message ?? 'Could not update profile.'.tr;
     }
-    return 'Could not update profile.';
+    return 'Could not update profile.'.tr;
   }
 
   Future<void> _showPhotoOptions() async {
@@ -229,7 +229,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 Align(
                   alignment: Alignment.centerLeft,
                   child: Text(
-                    'Change photo',
+                    'Change photo'.tr,
                     style: GoogleFonts.poppins(
                       color: const Color(0xFF111827),
                       fontSize: 20,
@@ -240,12 +240,12 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 const SizedBox(height: 14),
                 _PhotoOptionTile(
                   icon: Icons.photo_library_outlined,
-                  title: 'Choose from gallery',
+                  title: 'Choose from gallery'.tr,
                   onTap: () => Navigator.of(context).pop(ImageSource.gallery),
                 ),
                 _PhotoOptionTile(
                   icon: Icons.photo_camera_outlined,
-                  title: 'Take a photo',
+                  title: 'Take a photo'.tr,
                   onTap: () => Navigator.of(context).pop(ImageSource.camera),
                 ),
               ],
@@ -271,7 +271,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       });
     } catch (error) {
       if (!mounted) return;
-      _showMessage(context, 'Could not open photo picker.');
+      _showMessage(context, 'Could not open photo picker.'.tr);
     }
   }
 

@@ -6,9 +6,6 @@ class PrivacyPolicyScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const PolicyScreen(
-      title: 'Privacy Policy',
-      paragraphs: legalCopy,
-    );
+    return const PolicyScreen(title: 'Privacy Policy', paragraphs: legalCopy);
   }
 }

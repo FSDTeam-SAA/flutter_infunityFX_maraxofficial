@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
 import 'package:ifinityfx_maraxofficiel/core/constants/api_endpoints.dart';
+import 'package:ifinityfx_maraxofficiel/core/localization/language_selector.dart';
 import 'package:ifinityfx_maraxofficiel/core/services/app_pigeon/app_pigeon.dart';
 
 import '../../../../src/core/constants/assets.dart';
@@ -152,7 +154,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     children: [
                       _buildHeader(context),
                       SizedBox(height: sectionSpacing * 1.3),
-                      _buildTitle('AI Market Analysis'),
+                      _buildTitle('AI Market Analysis'.tr),
                       SizedBox(height: sectionSpacing),
                       ..._buildMarketCards(
                         homeData.marketSignals,
@@ -162,7 +164,9 @@ class _HomeScreenState extends State<HomeScreen> {
                       SizedBox(height: sectionSpacing * 0.8),
                       Center(
                         child: Text(
-                          'Auto-refresh every ${homeData.autoRefreshMinutes} minutes',
+                          'Auto-refresh every @minutes minutes'.trParams({
+                            'minutes': homeData.autoRefreshMinutes.toString(),
+                          }),
                           style: GoogleFonts.poppins(
                             color: Colors.white.withValues(alpha: 0.65),
                             fontSize: 13,
@@ -171,21 +175,21 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                       ),
                       SizedBox(height: sectionSpacing * 1.5),
-                      _buildTitle('Connected Account'),
+                      _buildTitle('Connected Account'.tr),
                       SizedBox(height: sectionSpacing * 0.8),
                       _buildConnectedCard(
                         homeData.connectedAccount,
                         cardRadius,
                       ),
                       SizedBox(height: sectionSpacing * 1.3),
-                      _buildTitle('Community Performance'),
+                      _buildTitle('Community Performance'.tr),
                       SizedBox(height: sectionSpacing * 0.8),
                       _buildCommunityCard(
                         homeData.communityPerformance,
                         cardRadius,
                       ),
                       SizedBox(height: sectionSpacing * 1.3),
-                      _buildTitle('Automated Trading Robots'),
+                      _buildTitle('Automated Trading Robots'.tr),
                       SizedBox(height: sectionSpacing * 0.8),
                       ..._buildRobotCards(
                         homeData.robots,
@@ -213,7 +217,7 @@ class _HomeScreenState extends State<HomeScreen> {
             const Icon(Icons.cloud_off, color: Color(0xFF7FE6FF), size: 42),
             const SizedBox(height: 14),
             Text(
-              'Home data could not load',
+              'Home data could not load'.tr,
               textAlign: TextAlign.center,
               style: GoogleFonts.poppins(
                 color: Colors.white,
@@ -223,7 +227,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             const SizedBox(height: 8),
             Text(
-              'Check the backend connection and try again.',
+              'Check the backend connection and try again.'.tr,
               textAlign: TextAlign.center,
               style: GoogleFonts.poppins(
                 color: Colors.white.withValues(alpha: 0.72),
@@ -242,7 +246,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 backgroundColor: const Color(0xFF1c73c9),
                 foregroundColor: Colors.white,
               ),
-              child: const Text('Retry'),
+              child: Text('Retry'.tr),
             ),
           ],
         ),
@@ -305,6 +309,8 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ),
         const Spacer(),
+        const LanguageSelectorButton(iconColor: Color(0xFFDDFDFF)),
+        const SizedBox(width: 2),
         _buildProButton(),
       ],
     );
@@ -364,7 +370,7 @@ class _HomeScreenState extends State<HomeScreen> {
     Size size,
   ) {
     if (signals.isEmpty) {
-      return [_emptyCard('No market signals available yet.', radius)];
+      return [_emptyCard('No market signals available yet.'.tr, radius)];
     }
 
     return signals
@@ -457,7 +463,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               const SizedBox(width: 6),
               Text(
-                signal.signal,
+                signal.signal.tr,
                 style: GoogleFonts.poppins(
                   color: signal.signalColor,
                   fontSize: 15.5,
@@ -466,7 +472,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               const Spacer(),
               Text(
-                'Risk:',
+                'Risk:'.tr,
                 style: GoogleFonts.poppins(
                   color: Colors.white,
                   fontSize: 14,
@@ -522,7 +528,7 @@ class _HomeScreenState extends State<HomeScreen> {
         children: [
           if (!account.hasConnectedAccount) ...[
             Text(
-              'No account connected',
+              'No account connected'.tr,
               style: GoogleFonts.poppins(
                 color: Colors.white,
                 fontSize: 15,
@@ -533,16 +539,19 @@ class _HomeScreenState extends State<HomeScreen> {
           ],
           Row(
             children: [
-              Expanded(child: _connectedStat('Balance', account.balance)),
-              Expanded(child: _connectedStat('Daily P&L', account.dailyPnl)),
+              Expanded(child: _connectedStat('Balance'.tr, account.balance)),
+              Expanded(child: _connectedStat('Daily P&L'.tr, account.dailyPnl)),
             ],
           ),
           const SizedBox(height: 12),
           Row(
             children: [
-              Expanded(child: _connectedStat('Drawdown', account.drawdown)),
+              Expanded(child: _connectedStat('Drawdown'.tr, account.drawdown)),
               Expanded(
-                child: _connectedStat('Open Positions', account.openPositions),
+                child: _connectedStat(
+                  'Open Positions'.tr,
+                  account.openPositions,
+                ),
               ),
             ],
           ),
@@ -601,7 +610,7 @@ class _HomeScreenState extends State<HomeScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  community.period,
+                  community.period.tr,
                   style: GoogleFonts.poppins(
                     color: Colors.white.withValues(alpha: 0.8),
                     fontSize: 14,
@@ -625,7 +634,7 @@ class _HomeScreenState extends State<HomeScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Active Traders',
+                  'Active Traders'.tr,
                   style: GoogleFonts.poppins(
                     color: Colors.white.withValues(alpha: 0.8),
                     fontSize: 14,
@@ -655,7 +664,7 @@ class _HomeScreenState extends State<HomeScreen> {
     double spacing,
   ) {
     if (robots.isEmpty) {
-      return [_emptyCard('No trading robots available yet.', radius)];
+      return [_emptyCard('No trading robots available yet.'.tr, radius)];
     }
 
     return List.generate(robots.length, (index) {
@@ -668,9 +677,9 @@ class _HomeScreenState extends State<HomeScreen> {
           bottom: index == robots.length - 1 ? 0 : spacing,
         ),
         child: _buildRobotCard(
-          title: robot.name,
+          title: robot.name.tr,
           subtitle: robot.subtitle,
-          buttonText: robot.cta,
+          buttonText: robot.cta.tr,
           gradient: LinearGradient(
             colors: isAggressive
                 ? const [Color(0xFF80374f), Color(0xFF224e8b)]
@@ -947,8 +956,8 @@ class _RobotProduct {
     required this.cta,
   });
 
-  String get subtitle =>
-      '$expectedMonthlyYield monthly yield - $maxDrawdown max drawdown';
+  String get subtitle => '@yield monthly yield - @drawdown max drawdown'
+      .trParams({'yield': expectedMonthlyYield, 'drawdown': maxDrawdown});
 
   factory _RobotProduct.fromJson(Map<String, dynamic> json) {
     return _RobotProduct(
@@ -1029,7 +1038,10 @@ Color _riskColor(int riskScore) {
 }
 
 String _formatPercent(num value) {
-  return '${value >= 0 ? '+' : ''}${value.toStringAsFixed(1)}%';
+  final formatted = NumberFormat.decimalPattern(Get.locale?.languageCode)
+    ..minimumFractionDigits = 1
+    ..maximumFractionDigits = 1;
+  return '${value >= 0 ? '+' : ''}${formatted.format(value)}%';
 }
 
 String _formatPrice(double? value) {
@@ -1041,25 +1053,11 @@ String _formatPrice(double? value) {
 }
 
 String _formatNumber(num value, {int decimals = 2}) {
-  final fixed = value.toStringAsFixed(decimals);
-  final parts = fixed.split('.');
-  final whole = _formatInteger(int.tryParse(parts.first) ?? 0);
-  if (decimals == 0 || parts.length == 1) {
-    return whole;
-  }
-  return '$whole.${parts.last}';
+  return NumberFormat.decimalPattern(
+    Get.locale?.languageCode,
+  ).format(double.parse(value.toStringAsFixed(decimals)));
 }
 
 String _formatInteger(int value) {
-  final sign = value < 0 ? '-' : '';
-  final digits = value.abs().toString();
-  final buffer = StringBuffer();
-  for (var i = 0; i < digits.length; i++) {
-    final remaining = digits.length - i;
-    buffer.write(digits[i]);
-    if (remaining > 1 && remaining % 3 == 1) {
-      buffer.write(',');
-    }
-  }
-  return '$sign$buffer';
+  return NumberFormat.decimalPattern(Get.locale?.languageCode).format(value);
 }

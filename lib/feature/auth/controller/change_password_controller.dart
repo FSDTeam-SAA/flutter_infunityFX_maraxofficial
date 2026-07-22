@@ -64,10 +64,10 @@ class ChangePasswordController extends ChangeNotifier {
   Future<void> changePassword({required VoidCallback onSuccess}) async {
     if (!canChange()) {
       if (_newPassword != _confirmPassword) {
-        snackbarNotifier.notifyError(message: 'Passwords do not match');
+        snackbarNotifier.notifyError(message: 'Passwords do not match'.tr);
       } else {
         snackbarNotifier.notifyError(
-          message: 'Please fill all fields correctly',
+          message: 'Please fill all fields correctly'.tr,
         );
       }
       return;
@@ -83,14 +83,14 @@ class ChangePasswordController extends ChangeNotifier {
           ),
         )
         .then((result) {
-      handleFold(
-        either: result,
-        processStatusNotifier: processStatusNotifier,
-        successSnackbarNotifier: snackbarNotifier,
-        errorSnackbarNotifier: snackbarNotifier,
-        onSuccess: (_) => onSuccess(),
-      );
-    });
+          handleFold(
+            either: result,
+            processStatusNotifier: processStatusNotifier,
+            successSnackbarNotifier: snackbarNotifier,
+            errorSnackbarNotifier: snackbarNotifier,
+            onSuccess: (_) => onSuccess(),
+          );
+        });
   }
 
   @override

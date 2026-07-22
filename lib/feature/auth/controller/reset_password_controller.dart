@@ -9,12 +9,12 @@ import '../model/reset_password_request_model.dart';
 class ResetPasswordController extends ChangeNotifier {
   final ProcessStatusNotifier processStatusNotifier = ProcessStatusNotifier();
   final SnackbarNotifier snackbarNotifier;
-  
+
   String _email = '';
   String _otp = '';
   String _password = '';
   String _confirmPassword = '';
-  
+
   String get email => _email;
   String get otp => _otp;
   String get password => _password;
@@ -24,12 +24,12 @@ class ResetPasswordController extends ChangeNotifier {
 
   bool canReset() {
     return _email.isNotEmpty &&
-           _otp.isNotEmpty &&
-           _otp.length >= 6 &&
-           _password.isNotEmpty &&
-           _password.length >= 6 &&
-           _confirmPassword.isNotEmpty &&
-           _password == _confirmPassword;
+        _otp.isNotEmpty &&
+        _otp.length >= 6 &&
+        _password.isNotEmpty &&
+        _password.length >= 6 &&
+        _confirmPassword.isNotEmpty &&
+        _password == _confirmPassword;
   }
 
   void updateButtonState() {
@@ -72,24 +72,22 @@ class ResetPasswordController extends ChangeNotifier {
     }
   }
 
-  Future<void> resetPassword({
-    required VoidCallback onSuccess,
-  }) async {
+  Future<void> resetPassword({required VoidCallback onSuccess}) async {
     if (!canReset()) {
       if (_password != _confirmPassword) {
-        snackbarNotifier.notifyError(message: 'Passwords do not match');
+        snackbarNotifier.notifyError(message: 'Passwords do not match'.tr);
       } else {
         snackbarNotifier.notifyError(
-          message: 'Please fill all fields correctly',
+          message: 'Please fill all fields correctly'.tr,
         );
       }
       return;
     }
 
     processStatusNotifier.setLoading();
-    
+
     await Future.delayed(const Duration(milliseconds: 500));
-    
+
     await Get.find<AuthInterface>()
         .resetPassword(
           param: ResetPasswordRequestModel(
@@ -99,16 +97,16 @@ class ResetPasswordController extends ChangeNotifier {
           ),
         )
         .then((result) {
-      handleFold(
-        either: result,
-        processStatusNotifier: processStatusNotifier,
-        successSnackbarNotifier: snackbarNotifier,
-        errorSnackbarNotifier: snackbarNotifier,
-        onSuccess: (_) {
-          onSuccess();
-        },
-      );
-    });
+          handleFold(
+            either: result,
+            processStatusNotifier: processStatusNotifier,
+            successSnackbarNotifier: snackbarNotifier,
+            errorSnackbarNotifier: snackbarNotifier,
+            onSuccess: (_) {
+              onSuccess();
+            },
+          );
+        });
   }
 
   @override

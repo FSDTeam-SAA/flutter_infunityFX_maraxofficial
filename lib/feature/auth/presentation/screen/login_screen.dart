@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:ifinityfx_maraxofficiel/core/notifiers/snackbar_notifier.dart';
+import 'package:ifinityfx_maraxofficiel/core/localization/language_selector.dart';
 import 'package:ifinityfx_maraxofficiel/feature/auth/controller/login_controller.dart';
 import 'package:ifinityfx_maraxofficiel/feature/auth/presentation/screen/signup_screen.dart';
 import 'package:ifinityfx_maraxofficiel/feature/home/presentation/screen/main_tab_screen.dart';
@@ -79,26 +80,30 @@ class _LoginScreenState extends State<LoginScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
+                          const Align(
+                            alignment: Alignment.centerRight,
+                            child: LanguageSelectorButton(),
+                          ),
                           _buildLogo(logoSize),
                           SizedBox(height: spacer),
                           _buildTitle(),
                           SizedBox(height: spacer * 1.5),
-                          _buildLabel('Email'),
+                          _buildLabel('Email'.tr),
                           SizedBox(height: spacer * 0.5),
                           _buildTextField(
                             controller: _emailController,
-                            hint: 'Enter your Email',
+                            hint: 'Enter your Email'.tr,
                             icon: Icons.mail_outline,
                             fieldHeight: fieldHeight,
                             validator: _validateEmail,
                             textInputAction: TextInputAction.next,
                           ),
                           SizedBox(height: spacer * 1.4),
-                          _buildLabel('Password'),
+                          _buildLabel('Password'.tr),
                           SizedBox(height: spacer * 0.5),
                           _buildTextField(
                             controller: _passwordController,
-                            hint: 'Enter your Password',
+                            hint: 'Enter your Password'.tr,
                             icon: Icons.lock_outline,
                             fieldHeight: fieldHeight,
                             validator: _validatePassword,
@@ -366,7 +371,7 @@ class _LoginScreenState extends State<LoginScreen> {
         const SizedBox(width: 10),
         Expanded(
           child: Text(
-            'Remember me',
+            'Remember me'.tr,
             style: GoogleFonts.poppins(
               color: Colors.white.withOpacity(0.9),
               fontSize: 16,
@@ -384,7 +389,7 @@ class _LoginScreenState extends State<LoginScreen> {
               fontWeight: FontWeight.w600,
             ),
           ),
-          child: const Text('Forgot password?'),
+          child: Text('Forgot password?'.tr),
         ),
       ],
     );
@@ -420,7 +425,7 @@ class _LoginScreenState extends State<LoginScreen> {
           ),
           onPressed: _submit,
           child: Text(
-            'Sign in',
+            'Sign in'.tr,
             style: GoogleFonts.poppins(
               color: Colors.white,
               fontSize: 20,
@@ -456,7 +461,7 @@ class _LoginScreenState extends State<LoginScreen> {
               fontWeight: FontWeight.w600,
             ),
           ),
-          child: const Text('Sign Up Here'),
+          child: Text('Sign Up Here'.tr),
         ),
       ],
     );
@@ -473,7 +478,7 @@ class _LoginScreenState extends State<LoginScreen> {
     final didLogin = await _loginController.login(
       needVerification: () {
         _snackbarNotifier.notifyError(
-          message: 'Please verify your email before logging in.',
+          message: 'Please verify your email before logging in.'.tr,
         );
       },
     );
@@ -485,17 +490,17 @@ class _LoginScreenState extends State<LoginScreen> {
 
   String? _validateEmail(String? value) {
     final String email = value?.trim() ?? '';
-    if (email.isEmpty) return 'Email is required';
+    if (email.isEmpty) return 'Email is required'.tr;
 
     final RegExp regex = RegExp(r'^[\w-.]+@([\w-]+\.)+[\w-]{2,4}$');
-    if (!regex.hasMatch(email)) return 'Enter a valid email';
+    if (!regex.hasMatch(email)) return 'Enter a valid email'.tr;
     return null;
   }
 
   String? _validatePassword(String? value) {
     final String password = value ?? '';
-    if (password.isEmpty) return 'Password is required';
-    if (password.length < 6) return 'Must be at least 6 characters';
+    if (password.isEmpty) return 'Password is required'.tr;
+    if (password.length < 6) return 'Must be at least 6 characters'.tr;
     return null;
   }
 

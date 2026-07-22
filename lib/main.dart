@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:get/get.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:ifinityfx_maraxofficiel/core/services/app_pigeon/app_pigeon.dart';
+import 'package:ifinityfx_maraxofficiel/core/localization/app_translations.dart';
+import 'package:ifinityfx_maraxofficiel/core/localization/language_controller.dart';
 import 'package:ifinityfx_maraxofficiel/feature/auth/presentation/screen/login_screen.dart';
 import 'package:ifinityfx_maraxofficiel/feature/home/presentation/screen/main_tab_screen.dart';
 import 'src/core/di/controller_dependency_injection.dart';
@@ -9,8 +13,13 @@ import 'src/core/di/interface_dependency_injection.dart';
 import 'src/core/themes/themes.dart';
 
 GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await initializeDateFormatting('fr');
+
+  final languageController = LanguageController();
+  await languageController.init();
+  Get.put<LanguageController>(languageController, permanent: true);
 
   initControllers();
   externalServiceDI();
@@ -31,7 +40,11 @@ class _MyAppState extends State<MyApp> {
   Widget build(BuildContext context) {
     return GetMaterialApp(
       debugShowCheckedModeBanner: false,
-
+      translations: AppTranslations(),
+      locale: Get.find<LanguageController>().locale,
+      fallbackLocale: const Locale('en'),
+      supportedLocales: const [Locale('en'), Locale('fr')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
       title: 'williamharri',
       navigatorKey: navigatorKey,
       //initialRoute: RouteHelper.getInitialRoute(),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
 import 'package:ifinityfx_maraxofficiel/core/constants/api_endpoints.dart';
 import 'package:ifinityfx_maraxofficiel/core/services/app_pigeon/app_pigeon.dart';
 import 'package:ifinityfx_maraxofficiel/feature/home/presentation/screen/main_tab_screen.dart';
@@ -36,7 +37,7 @@ class _SubscriptionRequiredDialog extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              'You need an active subscription\nto continue.',
+              'You need an active subscription\nto continue.'.tr,
               textAlign: TextAlign.center,
               style: GoogleFonts.poppins(
                 color: Colors.white,
@@ -50,7 +51,7 @@ class _SubscriptionRequiredDialog extends StatelessWidget {
               children: [
                 Expanded(
                   child: _PrimaryActionButton(
-                    label: 'Continue',
+                    label: 'Continue'.tr,
                     onTap: () {
                       Navigator.of(context).pop();
                       Get.offAll(() => const SubscriptionBenefitsScreen());
@@ -60,7 +61,7 @@ class _SubscriptionRequiredDialog extends StatelessWidget {
                 const SizedBox(width: 16),
                 Expanded(
                   child: _OutlineActionButton(
-                    label: 'Ignore',
+                    label: 'Ignore'.tr,
                     onTap: () {
                       Navigator.of(context).pop();
                       Get.offAll(() => const BottomNavBarScreen());
@@ -100,7 +101,7 @@ class SubscriptionRequiredScreen extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  'You need an active subscription\nto continue.',
+                  'You need an active subscription\nto continue.'.tr,
                   textAlign: TextAlign.center,
                   style: GoogleFonts.poppins(
                     color: Colors.white,
@@ -114,7 +115,7 @@ class SubscriptionRequiredScreen extends StatelessWidget {
                   children: [
                     Expanded(
                       child: _PrimaryActionButton(
-                        label: 'Continue',
+                        label: 'Continue'.tr,
                         onTap: () =>
                             Get.off(() => const SubscriptionBenefitsScreen()),
                       ),
@@ -122,7 +123,7 @@ class SubscriptionRequiredScreen extends StatelessWidget {
                     const SizedBox(width: 16),
                     Expanded(
                       child: _OutlineActionButton(
-                        label: 'Ignore',
+                        label: 'Ignore'.tr,
                         onTap: () =>
                             Get.offAll(() => const BottomNavBarScreen()),
                       ),
@@ -168,7 +169,7 @@ class SubscriptionBenefitsScreen extends StatelessWidget {
         ),
         children: [
           Text(
-            'What You Get',
+            'What You Get'.tr,
             style: GoogleFonts.poppins(
               color: Colors.white,
               fontSize: 24,
@@ -177,12 +178,12 @@ class SubscriptionBenefitsScreen extends StatelessWidget {
           ),
           const SizedBox(height: 28),
           for (final benefit in _benefits) ...[
-            _BenefitTile(icon: benefit.$1, label: benefit.$2),
+            _BenefitTile(icon: benefit.$1, label: benefit.$2.tr),
             const SizedBox(height: 11),
           ],
           const SizedBox(height: 28),
           _WideNextButton(
-            label: 'Next',
+            label: 'Next'.tr,
             onTap: () => Get.to(() => const SubscriptionPlanPreviewScreen()),
           ),
         ],
@@ -231,7 +232,7 @@ class _SubscriptionPlanPreviewScreenState
           final plans = snapshot.data ?? SubscriptionPlan.defaults;
           if (plans.isEmpty) {
             return _SubscriptionError(
-              message: 'No subscription plans are available yet.',
+              message: 'No subscription plans are available yet.'.tr,
               onRetry: () => setState(() => _plansFuture = _loadPlans()),
             );
           }
@@ -242,7 +243,7 @@ class _SubscriptionPlanPreviewScreenState
                 Padding(
                   padding: const EdgeInsets.fromLTRB(22, 36, 22, 24),
                   child: Text(
-                    'You need an active subscription\nto continue.',
+                    'You need an active subscription\nto continue.'.tr,
                     textAlign: TextAlign.center,
                     style: GoogleFonts.poppins(
                       color: Colors.white,
@@ -282,7 +283,7 @@ class _SubscriptionPlanPreviewScreenState
                     28 + MediaQuery.paddingOf(context).bottom,
                   ),
                   child: _WideNextButton(
-                    label: 'Next',
+                    label: 'Next'.tr,
                     onTap: () => Get.to(
                       () => SubscriptionPlanListScreen(initialPlans: plans),
                     ),
@@ -390,7 +391,7 @@ class _SubscriptionPlanListScreenState
             final plans = snapshot.data ?? SubscriptionPlan.defaults;
             if (plans.isEmpty) {
               return _SubscriptionError(
-                message: 'No subscription plans are available yet.',
+                message: 'No subscription plans are available yet.'.tr,
                 onRetry: () => setState(() => _plansFuture = _loadPlans()),
               );
             }
@@ -404,7 +405,7 @@ class _SubscriptionPlanListScreenState
               ),
               children: [
                 Text(
-                  'Choose Your Subscription Plan',
+                  'Choose Your Subscription Plan'.tr,
                   textAlign: TextAlign.center,
                   style: GoogleFonts.poppins(
                     color: Colors.white,
@@ -454,15 +455,16 @@ class SubscriptionPlan {
   });
 
   String get priceLabel {
-    final priceText = price == price.roundToDouble()
-        ? price.toInt().toString()
-        : price.toStringAsFixed(2);
-    return '€ $priceText';
+    return NumberFormat.currency(
+      locale: Get.locale?.languageCode,
+      symbol: '€',
+      decimalDigits: price == price.roundToDouble() ? 0 : 2,
+    ).format(price);
   }
 
-  String get billingLabel => billingCycle == 'one-time'
-      ? '/one-time'
-      : '/${billingCycle.isEmpty ? 'month' : billingCycle}';
+  String get billingLabel => '/@cycle'.trParams({
+    'cycle': (billingCycle.isEmpty ? 'month' : billingCycle).tr,
+  });
 
   IconData get iconData {
     if (icon == 'zap') return Icons.electric_bolt_outlined;
@@ -667,7 +669,7 @@ class _PlanPreviewCard extends StatelessWidget {
                   _PlanIcon(plan: plan, size: 36),
                   const SizedBox(height: 18),
                   Text(
-                    plan.name,
+                    plan.name.tr,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: GoogleFonts.poppins(
@@ -697,7 +699,7 @@ class _PlanPreviewCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 16),
                   Text(
-                    plan.description,
+                    plan.description.tr,
                     maxLines: 3,
                     overflow: TextOverflow.ellipsis,
                     style: GoogleFonts.poppins(
@@ -755,7 +757,7 @@ class _DetailedPlanCard extends StatelessWidget {
               const SizedBox(width: 14),
               Expanded(
                 child: Text(
-                  plan.name,
+                  plan.name.tr,
                   style: GoogleFonts.poppins(
                     color: Colors.white,
                     fontSize: 22,
@@ -783,7 +785,7 @@ class _DetailedPlanCard extends StatelessWidget {
           ),
           const SizedBox(height: 18),
           Text(
-            plan.description,
+            plan.description.tr,
             style: GoogleFonts.poppins(
               color: Colors.white,
               fontSize: 14,
@@ -794,7 +796,7 @@ class _DetailedPlanCard extends StatelessWidget {
           Divider(color: Colors.black.withValues(alpha: 0.38)),
           const SizedBox(height: 14),
           Text(
-            'What You Get',
+            'What You Get'.tr,
             style: GoogleFonts.poppins(
               color: const Color(0xFF357bff),
               fontSize: 20,
@@ -813,7 +815,7 @@ class _DetailedPlanCard extends StatelessWidget {
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    benefit,
+                    benefit.tr,
                     style: GoogleFonts.poppins(
                       color: Colors.white,
                       fontSize: 14,
@@ -842,7 +844,7 @@ class _DetailedPlanCard extends StatelessWidget {
                 ),
               ),
               child: Text(
-                isLoading ? 'Starting...' : 'Subscribe',
+                (isLoading ? 'Starting...' : 'Subscribe').tr,
                 style: GoogleFonts.poppins(fontWeight: FontWeight.w600),
               ),
             ),
@@ -900,7 +902,7 @@ class _PlanFeatureStrip extends StatelessWidget {
               ),
               const SizedBox(width: 6),
               Text(
-                feature,
+                feature.tr,
                 style: GoogleFonts.poppins(
                   color: Colors.white,
                   fontSize: 12,
@@ -1013,7 +1015,7 @@ class _SubscriptionError extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 16),
-            ElevatedButton(onPressed: onRetry, child: const Text('Retry')),
+            ElevatedButton(onPressed: onRetry, child: Text('Retry'.tr)),
           ],
         ),
       ),
@@ -1044,7 +1046,7 @@ class _SubscriptionSuccessDialog extends StatelessWidget {
                   const Text('🎉', style: TextStyle(fontSize: 72)),
                   const SizedBox(height: 24),
                   Text(
-                    'Congratulations!',
+                    'Congratulations!'.tr,
                     textAlign: TextAlign.center,
                     maxLines: 2,
                     style: GoogleFonts.poppins(
@@ -1057,7 +1059,7 @@ class _SubscriptionSuccessDialog extends StatelessWidget {
                   ),
                   const SizedBox(height: 22),
                   Text(
-                    'You’ve successfully started your\nSubscription plan',
+                    'You’ve successfully started your\nSubscription plan'.tr,
                     textAlign: TextAlign.center,
                     maxLines: 3,
                     style: GoogleFonts.poppins(
@@ -1121,9 +1123,9 @@ List<String> _readStringList(dynamic value) {
 String _paymentErrorMessage(Object error) {
   final text = error.toString();
   if (text.contains('STRIPE_SECRET_KEY')) {
-    return 'Payment is not configured on the server yet.';
+    return 'Payment is not configured on the server yet.'.tr;
   }
-  return 'Could not start subscription. Please try again.';
+  return 'Could not start subscription. Please try again.'.tr;
 }
 
 bool _isMongoObjectId(String value) {

@@ -1,17 +1,19 @@
-
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import '../extensions/textstyle_ext.dart';
 
-
 class SnackbarNotifier {
-
   BuildContext context;
   SnackbarNotifier({required this.context});
 
   void notifySuccess({String? message}) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(message ?? "Success", maxLines: 3, style: TextStyle(color: Colors.white).bold.regular),
+        content: Text(
+          message ?? "Success".tr,
+          maxLines: 3,
+          style: TextStyle(color: Colors.white).bold.regular,
+        ),
         backgroundColor: const Color.fromARGB(255, 20, 26, 35),
         behavior: SnackBarBehavior.floating,
         showCloseIcon: true,
@@ -22,7 +24,11 @@ class SnackbarNotifier {
   void notify({String? message}) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(message ?? "", maxLines: 3, style: TextStyle(color: Colors.white).bold.regular),
+        content: Text(
+          message ?? "",
+          maxLines: 3,
+          style: TextStyle(color: Colors.white).bold.regular,
+        ),
         backgroundColor: const Color.fromARGB(255, 46, 58, 64),
         behavior: SnackBarBehavior.floating,
         showCloseIcon: true,
@@ -31,18 +37,21 @@ class SnackbarNotifier {
   }
 
   void notifyError({String? message}) {
-    if(context.mounted && context.owner != null) {
+    if (context.mounted && context.owner != null) {
       ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message ?? "Error", maxLines: 3, style: TextStyle(color: Colors.white).bold.regular,),
-        behavior: SnackBarBehavior.floating,
-        backgroundColor: Colors.red,
-        showCloseIcon: true,
-      ),
-    );
+        SnackBar(
+          content: Text(
+            message ?? "Error".tr,
+            maxLines: 3,
+            style: TextStyle(color: Colors.white).bold.regular,
+          ),
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: Colors.red,
+          showCloseIcon: true,
+        ),
+      );
     }
   }
-
 }
 
 // class _AnimatedSnackbar extends StatefulWidget {
@@ -140,7 +149,7 @@ class SnackbarNotifier {
 //                               ],
 //                             ).h6.w600,
 //                           ),
-                        
+
 //                         ],
 //                       ),
 //                     ),
@@ -154,4 +163,3 @@ class SnackbarNotifier {
 //     );
 //   }
 // }
-

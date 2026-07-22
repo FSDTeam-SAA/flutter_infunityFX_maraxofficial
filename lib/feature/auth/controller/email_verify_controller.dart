@@ -21,7 +21,10 @@ class EmailVerifyController extends ChangeNotifier {
   EmailVerifyController(this.snackbarNotifier);
 
   bool canVerify() {
-    return _email.isNotEmpty && isEmail(_email) && _otp.isNotEmpty && _otp.length >= 6;
+    return _email.isNotEmpty &&
+        isEmail(_email) &&
+        _otp.isNotEmpty &&
+        _otp.length >= 6;
   }
 
   void updateButtonState() {
@@ -48,11 +51,11 @@ class EmailVerifyController extends ChangeNotifier {
     }
   }
 
-  Future<void> verifyEmail({
-    required VoidCallback onSuccess,
-  }) async {
+  Future<void> verifyEmail({required VoidCallback onSuccess}) async {
     if (!canVerify()) {
-      snackbarNotifier.notifyError(message: 'Please enter email and valid OTP');
+      snackbarNotifier.notifyError(
+        message: 'Please enter email and valid OTP'.tr,
+      );
       return;
     }
 
@@ -65,16 +68,16 @@ class EmailVerifyController extends ChangeNotifier {
           param: VerifyEmailRegisterRequestModel(email: email, otp: otp),
         )
         .then((result) {
-      handleFold(
-        either: result,
-        processStatusNotifier: processStatusNotifier,
-        successSnackbarNotifier: snackbarNotifier,
-        errorSnackbarNotifier: snackbarNotifier,
-        onSuccess: (_) {
-          onSuccess();
-        },
-      );
-    });
+          handleFold(
+            either: result,
+            processStatusNotifier: processStatusNotifier,
+            successSnackbarNotifier: snackbarNotifier,
+            errorSnackbarNotifier: snackbarNotifier,
+            onSuccess: (_) {
+              onSuccess();
+            },
+          );
+        });
   }
 
   @override

@@ -9,11 +9,7 @@ import '../../../../src/core/constants/assets.dart';
 import 'login_screen.dart';
 
 class NewPasswordScreen extends StatefulWidget {
-  const NewPasswordScreen({
-    super.key,
-    required this.email,
-    required this.otp,
-  });
+  const NewPasswordScreen({super.key, required this.email, required this.otp});
 
   final String email;
   final String otp;
@@ -35,8 +31,9 @@ class _NewPasswordScreenState extends State<NewPasswordScreen> {
   @override
   void initState() {
     super.initState();
-    _resetPasswordController =
-        ResetPasswordController(SnackbarNotifier(context: context));
+    _resetPasswordController = ResetPasswordController(
+      SnackbarNotifier(context: context),
+    );
   }
 
   @override
@@ -95,11 +92,11 @@ class _NewPasswordScreenState extends State<NewPasswordScreen> {
                           SizedBox(height: spacer * 1.4),
                           _buildSubtitle(),
                           SizedBox(height: spacer * 1.6),
-                          _buildLabel('Password'),
+                          _buildLabel('Password'.tr),
                           SizedBox(height: spacer * 0.5),
                           _buildTextField(
                             controller: _passwordController,
-                            hint: 'Enter your Password',
+                            hint: 'Enter your Password'.tr,
                             icon: Icons.lock_outline,
                             fieldHeight: fieldHeight,
                             validator: _validatePassword,
@@ -118,11 +115,11 @@ class _NewPasswordScreenState extends State<NewPasswordScreen> {
                             ),
                           ),
                           SizedBox(height: spacer * 1.4),
-                          _buildLabel('Confirm Password'),
+                          _buildLabel('Confirm Password'.tr),
                           SizedBox(height: spacer * 0.5),
                           _buildTextField(
                             controller: _confirmPasswordController,
-                            hint: 'Confirm your Password',
+                            hint: 'Confirm your Password'.tr,
                             icon: Icons.lock_outline,
                             fieldHeight: fieldHeight,
                             validator: _validateConfirmPassword,
@@ -246,7 +243,7 @@ class _NewPasswordScreenState extends State<NewPasswordScreen> {
     return Column(
       children: [
         Text(
-          'Reset password',
+          'Reset password'.tr,
           style: GoogleFonts.poppins(
             color: Colors.white,
             fontSize: 24,
@@ -255,7 +252,7 @@ class _NewPasswordScreenState extends State<NewPasswordScreen> {
         ),
         const SizedBox(height: 8),
         Text(
-          'Set New Password',
+          'Set New Password'.tr,
           textAlign: TextAlign.center,
           style: GoogleFonts.poppins(
             color: Colors.white.withOpacity(0.85),
@@ -445,7 +442,7 @@ class _NewPasswordScreenState extends State<NewPasswordScreen> {
           ),
           onPressed: _submit,
           child: Text(
-            'Continue',
+            'Continue'.tr,
             style: GoogleFonts.poppins(
               color: Colors.white,
               fontSize: 20,
@@ -477,8 +474,8 @@ class _NewPasswordScreenState extends State<NewPasswordScreen> {
 
   String? _validatePassword(String? value) {
     final String password = value ?? '';
-    if (password.isEmpty) return 'Password is required';
-    if (password.length < 6) return 'Must be at least 6 characters';
+    if (password.isEmpty) return 'Password is required'.tr;
+    if (password.length < 6) return 'Must be at least 6 characters'.tr;
     return null;
   }
 
@@ -486,8 +483,8 @@ class _NewPasswordScreenState extends State<NewPasswordScreen> {
     final String confirmPassword = value ?? '';
     final String password = _passwordController.text;
 
-    if (confirmPassword.isEmpty) return 'Confirm password is required';
-    if (confirmPassword != password) return 'Passwords do not match';
+    if (confirmPassword.isEmpty) return 'Confirm password is required'.tr;
+    if (confirmPassword != password) return 'Passwords do not match'.tr;
     return null;
   }
 

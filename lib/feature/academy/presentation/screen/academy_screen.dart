@@ -64,11 +64,11 @@ class _AcademyScreenState extends State<AcademyScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text('Course unlocked')));
+      ).showSnackBar(SnackBar(content: Text('Course unlocked'.tr)));
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Could not unlock this course')),
+        SnackBar(content: Text('Could not unlock this course'.tr)),
       );
     }
   }
@@ -129,11 +129,11 @@ class _AcademyScreenState extends State<AcademyScreen> {
                       const SizedBox(height: 14),
                       ..._courseCards(academyData.courses),
                       const SizedBox(height: 10),
-                      _sectionTitle('Monthly Leaderboard'),
+                      _sectionTitle('Monthly Leaderboard'.tr),
                       const SizedBox(height: 12),
                       _leaderboardCard(academyData.leaderboard),
                       const SizedBox(height: 16),
-                      _sectionTitle('Your Badges'),
+                      _sectionTitle('Your Badges'.tr),
                       const SizedBox(height: 12),
                       _badgesRow(academyData.badges),
                     ],
@@ -161,7 +161,7 @@ class _AcademyScreenState extends State<AcademyScreen> {
             ),
             const SizedBox(height: 14),
             Text(
-              'Academy data could not load',
+              'Academy data could not load'.tr,
               textAlign: TextAlign.center,
               style: GoogleFonts.poppins(
                 color: Colors.white,
@@ -171,7 +171,7 @@ class _AcademyScreenState extends State<AcademyScreen> {
             ),
             const SizedBox(height: 8),
             Text(
-              'Check the backend connection and try again.',
+              'Check the backend connection and try again.'.tr,
               textAlign: TextAlign.center,
               style: GoogleFonts.poppins(
                 color: Colors.white.withValues(alpha: 0.72),
@@ -190,7 +190,7 @@ class _AcademyScreenState extends State<AcademyScreen> {
                 backgroundColor: const Color(0xFF1c73c9),
                 foregroundColor: Colors.white,
               ),
-              child: const Text('Retry'),
+              child: Text('Retry'.tr),
             ),
           ],
         ),
@@ -212,7 +212,7 @@ class _AcademyScreenState extends State<AcademyScreen> {
         const SizedBox(width: 6),
         Expanded(
           child: Text(
-            'Trading Academy',
+            'Trading Academy'.tr,
             style: GoogleFonts.poppins(
               color: Colors.white,
               fontSize: 26,
@@ -259,7 +259,7 @@ class _AcademyScreenState extends State<AcademyScreen> {
               ),
               child: Center(
                 child: Text(
-                  tabs[index],
+                  tabs[index].tr,
                   style: GoogleFonts.poppins(
                     color: Colors.white,
                     fontSize: 14,
@@ -291,13 +291,14 @@ class _AcademyScreenState extends State<AcademyScreen> {
     }
 
     return _emptyCard(
-      'News Feed is available from the market analysis API. Select Economic Calendar to view upcoming events.',
+      'News Feed is available from the market analysis API. Select Economic Calendar to view upcoming events.'
+          .tr,
     );
   }
 
   Widget _economicCalendarCard(List<_CalendarEvent> events) {
     if (events.isEmpty) {
-      return _emptyCard('No economic calendar events available yet.');
+      return _emptyCard('No economic calendar events available yet.'.tr);
     }
 
     return Container(
@@ -378,7 +379,10 @@ class _AcademyScreenState extends State<AcademyScreen> {
                       ),
                       const SizedBox(height: 5),
                       Text(
-                        '${event.date} - Forecast: ${event.forecast}',
+                        '@date - Forecast: @forecast'.trParams({
+                          'date': event.date.tr,
+                          'forecast': event.forecast,
+                        }),
                         style: GoogleFonts.poppins(
                           color: Colors.white.withValues(alpha: 0.72),
                           fontSize: 12,
@@ -387,7 +391,7 @@ class _AcademyScreenState extends State<AcademyScreen> {
                       ),
                       const SizedBox(height: 5),
                       Text(
-                        'Previous: ${event.previous}',
+                        'Previous: @value'.trParams({'value': event.previous}),
                         style: GoogleFonts.poppins(
                           color: Colors.white.withValues(alpha: 0.62),
                           fontSize: 12,
@@ -399,7 +403,7 @@ class _AcademyScreenState extends State<AcademyScreen> {
                 ),
                 const SizedBox(width: 8),
                 _pill(
-                  label: event.impact,
+                  label: event.impact.tr,
                   colors: [
                     _impactColor(event.impact),
                     _impactColor(event.impact).withValues(alpha: 0.58),
@@ -438,7 +442,7 @@ class _AcademyScreenState extends State<AcademyScreen> {
           Row(
             children: [
               Text(
-                'Your Progress',
+                'Your Progress'.tr,
                 style: GoogleFonts.poppins(
                   color: Colors.white.withValues(alpha: 0.9),
                   fontSize: 14,
@@ -465,9 +469,10 @@ class _AcademyScreenState extends State<AcademyScreen> {
           ),
           const SizedBox(height: 8),
           Text(
-            progressPercent <= 0
-                ? 'Start your first course today'
-                : 'Keep going. You are doing great.',
+            (progressPercent <= 0
+                    ? 'Start your first course today'
+                    : 'Keep going. You are doing great.')
+                .tr,
             style: GoogleFonts.poppins(
               color: Colors.white.withValues(alpha: 0.95),
               fontSize: 14,
@@ -481,7 +486,7 @@ class _AcademyScreenState extends State<AcademyScreen> {
 
   List<Widget> _courseCards(List<_Course> courses) {
     if (courses.isEmpty) {
-      return [_emptyCard('No academy courses available yet.')];
+      return [_emptyCard('No academy courses available yet.'.tr)];
     }
 
     return courses
@@ -528,7 +533,7 @@ class _AcademyScreenState extends State<AcademyScreen> {
           Row(
             children: [
               _pill(
-                label: course.isPro ? 'PRO' : 'FREE',
+                label: (course.isPro ? 'PRO' : 'FREE').tr,
                 colors: completed
                     ? const [Color(0xFF6e8c74), Color(0xFF3f5144)]
                     : locked
@@ -565,7 +570,7 @@ class _AcademyScreenState extends State<AcademyScreen> {
           ),
           const SizedBox(height: 12),
           Text(
-            course.title,
+            course.title.tr,
             style: GoogleFonts.poppins(
               color: Colors.white,
               fontSize: 18,
@@ -579,7 +584,10 @@ class _AcademyScreenState extends State<AcademyScreen> {
           ),
           const SizedBox(height: 8),
           Text(
-            '${course.lessons} lessons - ${course.duration}',
+            '@count lessons - @duration'.trParams({
+              'count': course.lessons.toString(),
+              'duration': course.duration,
+            }),
             style: GoogleFonts.poppins(
               color: Colors.white.withValues(alpha: 0.75),
               fontSize: 13,
@@ -593,7 +601,7 @@ class _AcademyScreenState extends State<AcademyScreen> {
 
   Widget _leaderboardCard(List<_LeaderboardEntry> leaderboard) {
     if (leaderboard.isEmpty) {
-      return _emptyCard('No leaderboard data yet.');
+      return _emptyCard('No leaderboard data yet.'.tr);
     }
 
     return Container(
@@ -687,7 +695,7 @@ class _AcademyScreenState extends State<AcademyScreen> {
 
   Widget _badgesRow(List<_BadgeInfo> badges) {
     if (badges.isEmpty) {
-      return _emptyCard('No badges unlocked yet.');
+      return _emptyCard('No badges unlocked yet.'.tr);
     }
 
     return SingleChildScrollView(
@@ -742,7 +750,7 @@ class _AcademyScreenState extends State<AcademyScreen> {
                     ),
                     const SizedBox(height: 12),
                     Text(
-                      badge.label,
+                      badge.label.tr,
                       style: GoogleFonts.poppins(
                         color: Colors.white,
                         fontSize: 15,
