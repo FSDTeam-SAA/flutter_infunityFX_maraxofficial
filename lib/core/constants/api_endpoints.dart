@@ -4,7 +4,6 @@ import 'package:flutter/foundation.dart';
 
 base class ApiEndpoints {
 
-
   static const String baseUrl = _RemoteServer.baseUrl;
 
   /// ### post
