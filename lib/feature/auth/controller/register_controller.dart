@@ -73,13 +73,13 @@ class RegisterScreenController extends ChangeNotifier {
   // Local “can submit” check so the UI doesn’t need to access internal fields of ProcessStatusNotifier
   bool get canSubmit =>
       _name.isNotEmpty &&
-          _email.isNotEmpty &&
-          isEmail(_email) &&
-          _phone.isNotEmpty &&
-          _password.isNotEmpty &&
-          _password.length >= 6 &&
-          _confirmPassword.isNotEmpty &&
-          _confirmPassword == _password;
+      _email.isNotEmpty &&
+      isEmail(_email) &&
+      _phone.isNotEmpty &&
+      _password.isNotEmpty &&
+      _password.length >= 6 &&
+      _confirmPassword.isNotEmpty &&
+      _confirmPassword == _password;
 
   void _canRegister() {
     if (canSubmit) {

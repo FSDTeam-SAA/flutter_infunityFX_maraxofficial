@@ -3,11 +3,7 @@ class ProfileResponseModel {
   final String? message;
   final ProfileData? data;
 
-  const ProfileResponseModel({
-    this.success,
-    this.message,
-    this.data,
-  });
+  const ProfileResponseModel({this.success, this.message, this.data});
 
   factory ProfileResponseModel.fromJson(Map<String, dynamic> json) {
     return ProfileResponseModel(
@@ -16,10 +12,8 @@ class ProfileResponseModel {
       data: json['data'] is Map<String, dynamic>
           ? ProfileData.fromJson(json['data'] as Map<String, dynamic>)
           : json['data'] is Map
-              ? ProfileData.fromJson(
-                  Map<String, dynamic>.from(json['data'] as Map),
-                )
-              : null,
+          ? ProfileData.fromJson(Map<String, dynamic>.from(json['data'] as Map))
+          : null,
     );
   }
 }
@@ -72,7 +66,8 @@ class ProfileData {
       language: json['language']?.toString(),
       ticketAlerts: json['ticketAlerts'] as bool?,
       licenseExpiryAlerts: json['licenseExpiryAlerts'] as bool?,
-      inactiveAlerts: json['inactiveAlerts'] as bool? ?? json['lnactiveAlerts'] as bool?,
+      inactiveAlerts:
+          json['inactiveAlerts'] as bool? ?? json['lnactiveAlerts'] as bool?,
       teenDriverAlerts: json['teenDriverAlerts'] as bool?,
       communityAlerts: json['communityAlerts'] as bool?,
       role: json['role']?.toString(),
@@ -109,10 +104,7 @@ class ProfileMedia {
   final String? publicId;
   final String? url;
 
-  const ProfileMedia({
-    this.publicId,
-    this.url,
-  });
+  const ProfileMedia({this.publicId, this.url});
 
   factory ProfileMedia.fromJson(Map<String, dynamic> json) {
     return ProfileMedia(

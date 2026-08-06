@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:get/get.dart';
 
 class PolicyScreen extends StatelessWidget {
   final String title;
@@ -40,11 +41,11 @@ class PolicyScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _ScreenHeader(title: title),
+                    _ScreenHeader(title: title.tr),
                     const SizedBox(height: 18),
                     for (int i = 0; i < paragraphs.length; i++) ...[
                       Text(
-                        paragraphs[i],
+                        paragraphs[i].tr,
                         style: GoogleFonts.poppins(
                           color: Colors.white,
                           fontSize: 16,

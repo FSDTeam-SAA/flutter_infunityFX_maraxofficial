@@ -1,5 +1,5 @@
-
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import '../../../common/widget/debouncer_button.dart';
 import '../../../constants/app_colors.dart';
 import '../../../constants/app_sizes.dart';
@@ -7,7 +7,6 @@ import '../process_notifier.dart';
 import '../../../services/debug/debug_service.dart';
 
 class RSaveButton extends StatefulWidget {
-
   final double? height;
   final double? width;
   final BorderRadius? borderRadius;
@@ -51,14 +50,15 @@ class _RSaveButtonState extends State<RSaveButton> {
   @override
   void initState() {
     // TODO: implement initState
-    buttonStatusNotifier = widget.buttonStatusNotifier ?? ProcessStatusNotifier();
+    buttonStatusNotifier =
+        widget.buttonStatusNotifier ?? ProcessStatusNotifier();
     super.initState();
   }
 
   @override
-  dispose(){
+  dispose() {
     buttonStatusNotifier.removeListener(_update);
-    if(widget.buttonStatusNotifier == null) buttonStatusNotifier.dispose();
+    if (widget.buttonStatusNotifier == null) buttonStatusNotifier.dispose();
     super.dispose();
   }
 
@@ -85,19 +85,21 @@ class _RSaveButtonState extends State<RSaveButton> {
       builder: (context, constraints) {
         return AnimatedContainer(
           duration: const Duration(milliseconds: 350),
-          constraints: BoxConstraints(maxHeight: 52, maxWidth: constraints.maxWidth),
+          constraints: BoxConstraints(
+            maxHeight: 52,
+            maxWidth: constraints.maxWidth,
+          ),
           decoration: BoxDecoration(
             color:
-                (buttonStatusNotifier.status is DisabledStatus || buttonStatusNotifier.status is LoadingStatus)
-                    ? AppColors.context(context).inActiveButtonColor
-                    : AppColors.context(context).buttonColor,
-            borderRadius: widget.borderRadius ??
-                AppSizes.rectangleButtonRadius,
+                (buttonStatusNotifier.status is DisabledStatus ||
+                    buttonStatusNotifier.status is LoadingStatus)
+                ? AppColors.context(context).inActiveButtonColor
+                : AppColors.context(context).buttonColor,
+            borderRadius: widget.borderRadius ?? AppSizes.rectangleButtonRadius,
           ),
           child: DebouncerButton(
-            borderRadius: widget.borderRadius ??
-                AppSizes.rectangleButtonRadius,
-            onTap: () async{
+            borderRadius: widget.borderRadius ?? AppSizes.rectangleButtonRadius,
+            onTap: () async {
               if (buttonStatusNotifier.status is EnabledStatus) {
                 widget.onSave(buttonStatusNotifier);
               }
@@ -115,27 +117,35 @@ class _RSaveButtonState extends State<RSaveButton> {
   Widget _buttonText() {
     return LayoutBuilder(
       builder: (context, constraints) {
-        debugger.dekhao("Button status: ${buttonStatusNotifier.status.runtimeType}");
+        debugger.dekhao(
+          "Button status: ${buttonStatusNotifier.status.runtimeType}",
+        );
         switch (buttonStatusNotifier.status.runtimeType) {
           case const (EnabledStatus):
             return Text(
-              widget.saveText,
-              style: widget.style ?? TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w500,
-                color: AppColors.context(context).buttonContentColor,
-              ),
+              widget.saveText.tr,
+              style:
+                  widget.style ??
+                  TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w500,
+                    color: AppColors.context(context).buttonContentColor,
+                  ),
             );
 
           case const (DisabledStatus):
             debugger.dekhao("Button is disabled");
             return Text(
-              widget.saveText,
-              style: widget.style ?? TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w500,
-                color: AppColors.context(context).inActiveButtonContentColor,
-              ),
+              widget.saveText.tr,
+              style:
+                  widget.style ??
+                  TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w500,
+                    color: AppColors.context(
+                      context,
+                    ).inActiveButtonContentColor,
+                  ),
             );
 
           case const (LoadingStatus):
@@ -144,18 +154,23 @@ class _RSaveButtonState extends State<RSaveButton> {
               children: [
                 SizedBox(width: 10),
                 Text(
-                  widget.loadingText,
-                  style: widget.style ?? TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w500,
-                    color: AppColors.context(context).buttonContentColor,
-                  ),
+                  widget.loadingText.tr,
+                  style:
+                      widget.style ??
+                      TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w500,
+                        color: AppColors.context(context).buttonContentColor,
+                      ),
                 ),
                 SizedBox(width: 10),
                 SizedBox(
                   height: 16,
                   width: 16,
-                  child: CircularProgressIndicator(strokeWidth: 4, color: Colors.white),
+                  child: CircularProgressIndicator(
+                    strokeWidth: 4,
+                    color: Colors.white,
+                  ),
                 ),
               ],
             );
@@ -171,12 +186,14 @@ class _RSaveButtonState extends State<RSaveButton> {
                 ),
                 SizedBox(width: 10),
                 Text(
-                  widget.errorText,
-                  style: widget.style ?? TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w500,
-                    color: AppColors.context(context).buttonContentColor,
-                  ),
+                  widget.errorText.tr,
+                  style:
+                      widget.style ??
+                      TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w500,
+                        color: AppColors.context(context).buttonContentColor,
+                      ),
                 ),
               ],
             );
@@ -192,12 +209,14 @@ class _RSaveButtonState extends State<RSaveButton> {
                 ),
                 SizedBox(width: 10),
                 Text(
-                  widget.doneText,
-                  style: widget.style ?? TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w500,
-                    color: AppColors.context(context).buttonContentColor,
-                  ),
+                  widget.doneText.tr,
+                  style:
+                      widget.style ??
+                      TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w500,
+                        color: AppColors.context(context).buttonContentColor,
+                      ),
                 ),
               ],
             );

@@ -1,6 +1,6 @@
 {
-    "name": "ifinityfx_maraxofficiel",
-    "short_name": "ifinityfx_maraxofficiel",
+    "name": "ifinityfx",
+    "short_name": "ifinityfx",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",

@@ -6,9 +6,6 @@ class FaqScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const PolicyScreen(
-      title: 'FAQ',
-      paragraphs: faqCopy,
-    );
+    return const PolicyScreen(title: 'FAQ', paragraphs: faqCopy);
   }
 }

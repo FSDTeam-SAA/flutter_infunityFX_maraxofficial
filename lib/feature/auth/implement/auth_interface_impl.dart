@@ -4,6 +4,8 @@ import 'package:ifinityfx_maraxofficiel/core/api_handler/failure.dart';
 import 'package:ifinityfx_maraxofficiel/core/api_handler/success.dart';
 import 'package:ifinityfx_maraxofficiel/core/constants/api_endpoints.dart';
 import 'package:ifinityfx_maraxofficiel/core/services/app_pigeon/app_pigeon.dart';
+import 'package:ifinityfx_maraxofficiel/core/localization/language_controller.dart';
+import 'package:get/get.dart';
 import '../interface/auth_interface.dart';
 import '../model/forget_password_request_model.dart';
 import '../model/login_request_model.dart';
@@ -41,11 +43,12 @@ final class AuthInterfaceImpl extends AuthInterface {
               uid: authPayload.userId.isNotEmpty ? authPayload.userId : null,
             ),
           );
+          await _syncLanguage(authPayload.userData);
         }
 
         return Success(
-          message: 'Register Successfuly',
-          data: 'Successful Register.',
+          message: 'Register Successfuly'.tr,
+          data: 'Successful Register.'.tr,
         );
       },
     );
@@ -63,7 +66,7 @@ final class AuthInterfaceImpl extends AuthInterface {
         } finally {
           await appPigeon.logOut();
         }
-        return Success(message: 'Logout Succesfuly', data: "Logged out");
+        return Success(message: 'Logout Succesfuly'.tr, data: "Logged out".tr);
       },
     );
   }
@@ -86,8 +89,8 @@ final class AuthInterfaceImpl extends AuthInterface {
       final statusCode = response.statusCode ?? 0;
       if (statusCode < 200 || statusCode >= 300) {
         final errorMessage = response.data is Map
-            ? response.data['message']?.toString() ?? 'Login failed'
-            : 'Login failed';
+            ? response.data['message']?.toString() ?? 'Login failed'.tr
+            : 'Login failed'.tr;
         return Left(
           DataCRUDFailure(
             failure: Failure.dioFailure,
@@ -104,7 +107,7 @@ final class AuthInterfaceImpl extends AuthInterface {
           DataCRUDFailure(
             failure: Failure.dioFailure,
             fullError: 'Invalid token data',
-            uiMessage: 'Authentication failed. Please try again.',
+            uiMessage: 'Authentication failed. Please try again.'.tr,
           ),
         );
       }
@@ -118,6 +121,7 @@ final class AuthInterfaceImpl extends AuthInterface {
           uid: authPayload.userId.isNotEmpty ? authPayload.userId : null,
         ),
       );
+      await _syncLanguage(authPayload.userData);
 
       return Right(Success(data: authPayload.role));
     } on DioException catch (e) {
@@ -125,7 +129,7 @@ final class AuthInterfaceImpl extends AuthInterface {
       final responseData = e.response?.data;
       final message = responseData is Map && responseData['message'] != null
           ? responseData['message'].toString()
-          : e.message ?? 'Login failed';
+          : e.message ?? 'Login failed'.tr;
       return Left(
         DataCRUDFailure(
           failure: statusCode == 403 ? Failure.forbidden : Failure.dioFailure,
@@ -138,7 +142,7 @@ final class AuthInterfaceImpl extends AuthInterface {
         DataCRUDFailure(
           failure: Failure.dioFailure,
           fullError: e.toString(),
-          uiMessage: 'An error occurred. Please try again.',
+          uiMessage: 'An error occurred. Please try again.'.tr,
         ),
       );
     }
@@ -152,7 +156,7 @@ final class AuthInterfaceImpl extends AuthInterface {
     return await asyncTryCatch(
       tryFunc: () async {
         await appPigeon.post(ApiEndpoints.forgetPassword, data: param.toJson());
-        return Success(message: 'OTP send to your mail', data: '');
+        return Success(message: 'OTP send to your mail'.tr, data: '');
       },
     );
   }
@@ -179,7 +183,7 @@ final class AuthInterfaceImpl extends AuthInterface {
             userId = data['user']['_id'].toString();
           }
         }
-        return Success(message: 'Email verified successfully', data: userId);
+        return Success(message: 'Email verified successfully'.tr, data: userId);
       },
     );
   }
@@ -192,7 +196,7 @@ final class AuthInterfaceImpl extends AuthInterface {
     return await asyncTryCatch(
       tryFunc: () async {
         await appPigeon.post(ApiEndpoints.verifyEmail, data: param.toJson());
-        return Success(message: 'Email verified successfully', data: '');
+        return Success(message: 'Email verified successfully'.tr, data: '');
       },
     );
   }
@@ -205,7 +209,7 @@ final class AuthInterfaceImpl extends AuthInterface {
     return await asyncTryCatch(
       tryFunc: () async {
         await appPigeon.post(ApiEndpoints.resetPassword, data: param.toJson());
-        return Success(message: 'Password reset successfully', data: '');
+        return Success(message: 'Password reset successfully'.tr, data: '');
       },
     );
   }
@@ -218,7 +222,7 @@ final class AuthInterfaceImpl extends AuthInterface {
     return await asyncTryCatch(
       tryFunc: () async {
         await appPigeon.post(ApiEndpoints.changePassword, data: param.toJson());
-        return Success(message: 'Password changed successfully', data: '');
+        return Success(message: 'Password changed successfully'.tr, data: '');
       },
     );
   }
@@ -280,6 +284,13 @@ final class AuthInterfaceImpl extends AuthInterface {
       }
     }
     return '';
+  }
+
+  Future<void> _syncLanguage(Map<String, dynamic> userData) async {
+    if (!Get.isRegistered<LanguageController>()) return;
+    await Get.find<LanguageController>().useProfileLanguage(
+      userData['language']?.toString(),
+    );
   }
 }
 

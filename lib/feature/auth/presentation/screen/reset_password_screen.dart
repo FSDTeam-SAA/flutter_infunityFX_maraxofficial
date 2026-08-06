@@ -23,8 +23,9 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
   @override
   void initState() {
     super.initState();
-    _forgetPasswordController =
-        ForgetPasswordController(SnackbarNotifier(context: context));
+    _forgetPasswordController = ForgetPasswordController(
+      SnackbarNotifier(context: context),
+    );
   }
 
   @override
@@ -82,11 +83,11 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                           SizedBox(height: spacer * 0.4),
                           _buildSubtitle(),
                           SizedBox(height: spacer * 1.8),
-                          _buildLabel('Email'),
+                          _buildLabel('Email'.tr),
                           SizedBox(height: spacer * 0.5),
                           _buildTextField(
                             controller: _emailController,
-                            hint: 'Enter your Email',
+                            hint: 'Enter your Email'.tr,
                             icon: Icons.mail_outline,
                             fieldHeight: fieldHeight,
                             validator: _validateEmail,
@@ -197,7 +198,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
     return Column(
       children: [
         Text(
-          'Reset password',
+          'Reset password'.tr,
           style: GoogleFonts.poppins(
             color: Colors.white,
             fontSize: 24,
@@ -206,7 +207,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
         ),
         const SizedBox(height: 8),
         Text(
-          'Enter your email to receive the OTP',
+          'Enter your email to receive the OTP'.tr,
           textAlign: TextAlign.center,
           style: GoogleFonts.poppins(
             color: Colors.white.withOpacity(0.85),
@@ -330,8 +331,9 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                     color: Colors.white,
                     size: fieldHeight * 0.38,
                   ),
-                  prefixIconConstraints:
-                      BoxConstraints(minWidth: fieldHeight * 0.98),
+                  prefixIconConstraints: BoxConstraints(
+                    minWidth: fieldHeight * 0.98,
+                  ),
                   hintText: hint,
                   hintStyle: GoogleFonts.poppins(
                     color: Colors.white.withOpacity(0.75),
@@ -392,7 +394,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
           ),
           onPressed: _submit,
           child: Text(
-            'Send OTP',
+            'Send OTP'.tr,
             style: GoogleFonts.poppins(
               color: Colors.white,
               fontSize: 20,
@@ -420,10 +422,10 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
 
   String? _validateEmail(String? value) {
     final String email = value?.trim() ?? '';
-    if (email.isEmpty) return 'Email is required';
+    if (email.isEmpty) return 'Email is required'.tr;
 
     final RegExp regex = RegExp(r'^[\w-.]+@([\w-]+\.)+[\w-]{2,4}$');
-    if (!regex.hasMatch(email)) return 'Enter a valid email';
+    if (!regex.hasMatch(email)) return 'Enter a valid email'.tr;
     return null;
   }
 

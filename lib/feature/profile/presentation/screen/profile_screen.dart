@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
+import 'package:ifinityfx_maraxofficiel/core/constants/api_endpoints.dart';
+import 'package:ifinityfx_maraxofficiel/core/localization/language_controller.dart';
 import 'package:ifinityfx_maraxofficiel/core/services/app_pigeon/app_pigeon.dart';
 import 'package:ifinityfx_maraxofficiel/feature/auth/presentation/screen/login_screen.dart';
 import 'package:ifinityfx_maraxofficiel/feature/profile/implement/profile_interface_impl.dart';
@@ -62,6 +65,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
       destination: _SettingsDestination.faq,
     ),
     _SettingItem(
+      icon: Icons.language,
+      title: 'Language',
+      subtitle: 'Choose Language',
+      destination: _SettingsDestination.language,
+    ),
+    _SettingItem(
       icon: Icons.logout,
       title: 'Log Out',
       subtitle: '',
@@ -120,12 +129,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 const SizedBox(height: 18),
                 _sectionTitle(
                   icon: Icons.account_balance_wallet_outlined,
-                  title: 'MT4/MT5 Connection',
+                  title: 'MT4/MT5 Connection'.tr,
                 ),
                 const SizedBox(height: 12),
                 _connectionCard(),
                 const SizedBox(height: 18),
-                _sectionTitle(icon: Icons.settings, title: 'Setting'),
+                _sectionTitle(icon: Icons.settings, title: 'Setting'.tr),
                 const SizedBox(height: 12),
                 _settingsCard(),
               ],
@@ -141,7 +150,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final profileInterface = _resolveProfileInterface();
     if (profileInterface == null) {
       setState(() => _isLoading = false);
-      _showSnackBar('Profile service unavailable. Please restart the app.');
+      _showSnackBar('Profile service unavailable. Please restart the app.'.tr);
       return;
     }
     final result = await profileInterface.fetchProfile();
@@ -155,6 +164,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
         });
       },
       (success) {
+        Get.find<LanguageController>().useProfileLanguage(
+          success.data?.language,
+        );
         setState(() {
           _isLoading = false;
           _profile = success.data;
@@ -172,7 +184,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (profileInterface == null) {
       setState(() {
         _isMtLoading = false;
-        _mtError = 'Connection service unavailable.';
+        _mtError = 'Connection service unavailable.'.tr;
       });
       return;
     }
@@ -210,15 +222,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Widget _profileCard({required ProfileData? profile, bool isLoading = false}) {
     final String name = isLoading
-        ? 'Loading profile...'
+        ? 'Loading profile...'.tr
         : (profile?.name?.trim().isNotEmpty ?? false)
         ? profile!.name!.trim()
-        : 'Your profile';
+        : 'Your profile'.tr;
     final String subtitle = isLoading
-        ? 'Please wait'
+        ? 'Please wait'.tr
         : (profile?.email?.trim().isNotEmpty ?? false)
         ? profile!.email!.trim()
-        : 'Welcome back';
+        : 'Welcome back'.tr;
     final String avatarUrl = profile?.avatarUrl ?? '';
 
     return Container(
@@ -355,7 +367,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Premium trading signals with instant notifications',
+            'Premium trading signals with instant notifications'.tr,
             style: GoogleFonts.poppins(
               color: Colors.white,
               fontSize: 14,
@@ -365,7 +377,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
           const SizedBox(height: 10),
           Text(
-            'Premium Plan - EUR 59/month',
+            'Premium Plan - EUR 59/month'.tr,
             style: GoogleFonts.poppins(
               color: Colors.white,
               fontSize: 16,
@@ -420,7 +432,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Connected Accounts',
+            'Connected Accounts'.tr,
             style: GoogleFonts.poppins(
               color: Colors.white,
               fontSize: 17,
@@ -439,7 +451,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ],
           ],
           const SizedBox(height: 16),
-          _solidButton(label: 'Add Another Account', onTap: _openAddAccount),
+          _solidButton(label: 'Add Another Account'.tr, onTap: _openAddAccount),
         ],
       ),
     );
@@ -458,7 +470,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ),
         const SizedBox(width: 10),
         Text(
-          'Loading connections...',
+          'Loading connections...'.tr,
           style: GoogleFonts.poppins(
             color: Colors.white.withValues(alpha: 0.75),
             fontSize: 13,
@@ -473,7 +485,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          _mtError ?? 'Unable to load accounts.',
+          _mtError ?? 'Unable to load accounts.'.tr,
           style: GoogleFonts.poppins(
             color: Colors.white.withValues(alpha: 0.75),
             fontSize: 13,
@@ -481,7 +493,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ),
         const SizedBox(height: 10),
         _ghostButton(
-          label: 'Retry',
+          label: 'Retry'.tr,
           textColor: const Color(0xFF1c73c9),
           background: Colors.white.withValues(alpha: 0.12),
           onTap: _fetchMtAccounts,
@@ -492,7 +504,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Widget _connectionEmpty() {
     return Text(
-      'No MT4/MT5 accounts connected yet.',
+      'No MT4/MT5 accounts connected yet.'.tr,
       style: GoogleFonts.poppins(
         color: Colors.white.withValues(alpha: 0.72),
         fontSize: 13,
@@ -505,8 +517,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ? const Color(0xFF76f89f)
         : const Color(0xFFFFC170);
     final String statusLabel = account.connected
-        ? 'Connected'
-        : (account.status.isEmpty ? 'Pending' : account.status);
+        ? 'Connected'.tr
+        : (account.status.isEmpty ? 'Pending'.tr : account.status.tr);
     final bool isSummaryLoading = _summaryLoadingAccountId == account.id;
 
     return Container(
@@ -537,7 +549,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      'Name: ${account.displayAccountName}',
+                      'Name: @value'.trParams({
+                        'value': account.displayAccountName,
+                      }),
                       style: GoogleFonts.poppins(
                         color: Colors.white.withValues(alpha: 0.72),
                         fontSize: 12,
@@ -545,7 +559,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'Broker: ${account.displayBroker}',
+                      'Broker: @value'.trParams({
+                        'value': account.displayBroker.tr,
+                      }),
                       style: GoogleFonts.poppins(
                         color: Colors.white.withValues(alpha: 0.72),
                         fontSize: 12,
@@ -553,7 +569,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'Login: ${account.displayAccountNumber}',
+                      'Login: @value'.trParams({
+                        'value': account.displayAccountNumber,
+                      }),
                       style: GoogleFonts.poppins(
                         color: Colors.white.withValues(alpha: 0.72),
                         fontSize: 12,
@@ -561,7 +579,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'Server: ${account.displayServer}',
+                      'Server: @value'.trParams({
+                        'value': account.displayServer.tr,
+                      }),
                       style: GoogleFonts.poppins(
                         color: Colors.white.withValues(alpha: 0.72),
                         fontSize: 12,
@@ -599,7 +619,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           ),
                         )
                       : Text(
-                          'Summary',
+                          'Summary'.tr,
                           style: GoogleFonts.poppins(
                             color: Colors.white,
                             fontSize: 12,
@@ -691,7 +711,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    item.title,
+                    item.title.tr,
                     style: GoogleFonts.poppins(
                       color: Colors.white,
                       fontSize: 15,
@@ -701,7 +721,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   if (item.subtitle.isNotEmpty) ...[
                     const SizedBox(height: 2),
                     Text(
-                      item.subtitle,
+                      item.subtitle.tr,
                       style: GoogleFonts.poppins(
                         color: Colors.white.withValues(alpha: 0.6),
                         fontSize: 12,
@@ -792,13 +812,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  void _onSettingTap(_SettingItem item) {
+  Future<void> _onSettingTap(_SettingItem item) async {
     switch (item.destination) {
       case _SettingsDestination.editProfile:
-        _pushScreen(const EditProfileScreen());
+        final updated = await _pushScreen<bool>(
+          EditProfileScreen(profile: _profile),
+        );
+        if (updated == true) {
+          _fetchProfile();
+        }
         break;
       case _SettingsDestination.changePassword:
-        _pushScreen(const ChangePasswordScreen());
+        await _pushScreen(const ChangePasswordScreen());
         break;
       case _SettingsDestination.privacyPolicy:
         _pushScreen(const PrivacyPolicyScreen());
@@ -808,6 +833,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
         break;
       case _SettingsDestination.faq:
         _pushScreen(const FaqScreen());
+        break;
+      case _SettingsDestination.language:
+        await _showLanguageDialog();
         break;
       case _SettingsDestination.logout:
         _logout();
@@ -820,7 +848,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       await Get.find<AppPigeon>().logOut();
     } catch (_) {
       // Even if local storage throws, keep the user on the current screen.
-      _showSnackBar('Could not log out. Please try again.');
+      _showSnackBar('Could not log out. Please try again.'.tr);
       return;
     }
 
@@ -843,13 +871,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Future<void> _openAccountSummary(MtAccount account) async {
     if (account.id.isEmpty) {
-      _showSnackBar('Account id is missing for this connection.');
+      _showSnackBar('Account id is missing for this connection.'.tr);
       return;
     }
 
     final profileInterface = _resolveProfileInterface();
     if (profileInterface == null) {
-      _showSnackBar('Connection service unavailable.');
+      _showSnackBar('Connection service unavailable.'.tr);
       return;
     }
 
@@ -862,7 +890,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     result.fold((failure) => _showSnackBar(failure.uiMessage), (success) {
       final summary = success.data;
       if (summary == null) {
-        _showSnackBar('No summary data returned.');
+        _showSnackBar('No summary data returned.'.tr);
         return;
       }
       showModalBottomSheet<void>(
@@ -903,7 +931,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
               children: [
                 Expanded(
                   child: Text(
-                    '${summary.account.displayPlatform} Summary',
+                    '@platform Summary'.trParams({
+                      'platform': summary.account.displayPlatform,
+                    }),
                     style: GoogleFonts.poppins(
                       color: Colors.white,
                       fontSize: 18,
@@ -930,25 +960,28 @@ class _ProfileScreenState extends State<ProfileScreen> {
               spacing: 10,
               runSpacing: 10,
               children: [
-                _summaryTile('Broker', summary.account.displayBroker),
-                _summaryTile('Login', summary.account.displayAccountNumber),
-                _summaryTile('Server', summary.account.displayServer),
+                _summaryTile('Broker'.tr, summary.account.displayBroker.tr),
+                _summaryTile('Login'.tr, summary.account.displayAccountNumber),
+                _summaryTile('Server'.tr, summary.account.displayServer.tr),
                 _summaryTile(
-                  'Balance',
-                  '${summary.balance.toStringAsFixed(2)} ${summary.displayCurrency}',
+                  'Balance'.tr,
+                  '${_formatAmount(summary.balance)} ${summary.displayCurrency}',
                 ),
                 _summaryTile(
-                  'Equity',
-                  '${summary.equity.toStringAsFixed(2)} ${summary.displayCurrency}',
+                  'Equity'.tr,
+                  '${_formatAmount(summary.equity)} ${summary.displayCurrency}',
                 ),
-                _summaryTile('Leverage', _formatLeverage(summary.leverage)),
+                _summaryTile('Leverage'.tr, _formatLeverage(summary.leverage)),
                 _summaryTile(
-                  'Open Positions',
+                  'Open Positions'.tr,
                   summary.positionsCount.toString(),
                 ),
-                _summaryTile('Pending Orders', summary.ordersCount.toString()),
                 _summaryTile(
-                  'Last Sync',
+                  'Pending Orders'.tr,
+                  summary.ordersCount.toString(),
+                ),
+                _summaryTile(
+                  'Last Sync'.tr,
                   _formatSummaryDate(summary.lastSyncAt),
                 ),
               ],
@@ -996,38 +1029,70 @@ class _ProfileScreenState extends State<ProfileScreen> {
   String _formatLeverage(double leverage) {
     if (leverage == 0) return '0';
     if (leverage == leverage.roundToDouble()) {
-      return leverage.toInt().toString();
+      return NumberFormat.decimalPattern(
+        Get.locale?.languageCode,
+      ).format(leverage);
     }
-    return leverage.toStringAsFixed(2);
+    return _formatAmount(leverage);
+  }
+
+  String _formatAmount(double value) {
+    return NumberFormat('#,##0.00', Get.locale?.languageCode).format(value);
   }
 
   String _formatSummaryDate(DateTime? value) {
-    if (value == null) return 'Not synced yet';
-    final local = value.toLocal();
-    final month = _monthName(local.month);
-    final day = local.day.toString().padLeft(2, '0');
-    final hour = local.hour.toString().padLeft(2, '0');
-    final minute = local.minute.toString().padLeft(2, '0');
-    return '$month $day, ${local.year} $hour:$minute';
+    if (value == null) return 'Not synced yet'.tr;
+    return DateFormat.yMMMd(
+      Get.locale?.languageCode,
+    ).add_Hm().format(value.toLocal());
   }
 
-  String _monthName(int month) {
-    const months = [
-      'Jan',
-      'Feb',
-      'Mar',
-      'Apr',
-      'May',
-      'Jun',
-      'Jul',
-      'Aug',
-      'Sep',
-      'Oct',
-      'Nov',
-      'Dec',
-    ];
-    if (month < 1 || month > 12) return '';
-    return months[month - 1];
+  Future<void> _showLanguageDialog() async {
+    final selectedLanguage = await showDialog<String>(
+      context: context,
+      builder: (context) => SimpleDialog(
+        title: Text('Choose Language'.tr),
+        children: [
+          SimpleDialogOption(
+            onPressed: () => Navigator.of(context).pop('en'),
+            child: _languageChoice(
+              label: 'English'.tr,
+              selected: Get.find<LanguageController>().languageCode == 'en',
+            ),
+          ),
+          SimpleDialogOption(
+            onPressed: () => Navigator.of(context).pop('fr'),
+            child: _languageChoice(
+              label: 'French'.tr,
+              selected: Get.find<LanguageController>().languageCode == 'fr',
+            ),
+          ),
+        ],
+      ),
+    );
+
+    if (selectedLanguage == null) return;
+    await Get.find<LanguageController>().changeLanguage(selectedLanguage);
+    try {
+      await Get.find<AppPigeon>().put(
+        ApiEndpoints.editProfile,
+        data: {'language': selectedLanguage},
+      );
+      if (mounted) _showSnackBar('Language updated'.tr);
+    } catch (_) {
+      if (mounted) {
+        _showSnackBar('Could not update language. Please try again.'.tr);
+      }
+    }
+  }
+
+  Widget _languageChoice({required String label, required bool selected}) {
+    return Row(
+      children: [
+        Expanded(child: Text(label)),
+        if (selected) const Icon(Icons.check, color: Color(0xFF50D5FF)),
+      ],
+    );
   }
 }
 
@@ -1051,6 +1116,7 @@ enum _SettingsDestination {
   privacyPolicy,
   terms,
   faq,
+  language,
   logout,
 }
 

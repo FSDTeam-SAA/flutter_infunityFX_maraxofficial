@@ -21,7 +21,7 @@ class LoginsScreenController extends ChangeNotifier {
       processStatusNotifier.setDisabled();
     }
   }
-  
+
   set email(String value) {
     if (value != _email) {
       _email = value.trim();
@@ -33,7 +33,7 @@ class LoginsScreenController extends ChangeNotifier {
   String _password = '';
   LoginsScreenController(this.snackbarNotifier);
   String get password => _password;
-  
+
   set password(String value) {
     if (value != _password) {
       _password = value;
@@ -42,24 +42,22 @@ class LoginsScreenController extends ChangeNotifier {
     }
   }
 
-  Future<bool> login({
-    required VoidCallback needVerification,
-  }) async {
+  Future<bool> login({required VoidCallback needVerification}) async {
     processStatusNotifier.setLoading();
-    
+
     try {
       final result = await Get.find<AuthInterface>().login(
         param: LoginRequestModel(email: email, password: password),
       );
-      
+
       return await result.fold(
         (failure) {
           if (failure.failure == Failure.forbidden) {
             needVerification();
           } else {
-            final errorMessage = failure.uiMessage.isNotEmpty 
+            final errorMessage = failure.uiMessage.isNotEmpty
                 ? failure.uiMessage
-                : 'Invalid email or password. Please try again.';
+                : 'Invalid email or password. Please try again.'.tr;
             snackbarNotifier.notifyError(message: errorMessage);
           }
           processStatusNotifier.setError();
@@ -73,15 +71,14 @@ class LoginsScreenController extends ChangeNotifier {
     } on FormatException {
       processStatusNotifier.setError();
       snackbarNotifier.notifyError(
-        message: 'Invalid response from server. Please try again.',
+        message: 'Invalid response from server. Please try again.'.tr,
       );
       return false;
     } catch (e) {
       snackbarNotifier.notifyError(
-        message: 'An unexpected error occurred. Please try again.',
+        message: 'An unexpected error occurred. Please try again.'.tr,
       );
-       return false;
+      return false;
     }
   }
-
 }

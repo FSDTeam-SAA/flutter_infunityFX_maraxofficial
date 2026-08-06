@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 import '../../constants/assets.dart';
 import 'textfield_prefix_icon.dart';
@@ -70,8 +71,8 @@ class _EmailTextfieldState extends State<EmailTextfield> {
             decoration: InputDecoration(
               //prefixIconConstraints: ,
               //constraints: BoxConstraints(minHeight: constraints.maxHeight),
-              hintText: widget.hintText,
-              labelText: widget.labelText,
+              hintText: widget.hintText.tr,
+              labelText: widget.labelText.tr,
             ),
             onChanged: (value) {
               widget.onChanged(value);

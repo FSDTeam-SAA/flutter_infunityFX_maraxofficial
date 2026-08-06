@@ -1,6 +1,6 @@
 class Assets {
   // ----------- logos -----------
-  static const String appLogo = 'assets/images/applogo.png';
+  static const String appLogo = 'assets/images/academy/logo/image 71.png';
 
   // ----------- images -----------
   static const String _imageAssets = 'assets/images';
@@ -11,5 +11,4 @@ class Assets {
   // static const String email = '$_iconAssets/mail.png';
 
   // -------------- Profile icons -------------
-
 }

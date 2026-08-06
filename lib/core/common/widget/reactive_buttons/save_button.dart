@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import '../../../notifiers/button_status_notifier.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/app_sizes.dart';
@@ -83,11 +84,11 @@ class _RSaveButtonState extends State<RSaveButton> {
           width: widget.width ?? constraints.maxWidth,
           decoration: BoxDecoration(
             color: switch (buttonStatusNotifier.status) {
-              EnabledStatus _=> AppColors.primarybutton,
-              DisabledStatus _=> AppColors.buttonInactiveTextColor,
-              LoadingStatus _=> AppColors.buttonInactiveTextColor,
-              ErrorStatus _=> AppColors.buttonInactiveTextColor,
-              SuccessStatus _=> AppColors.buttonInactiveTextColor,
+              EnabledStatus _ => AppColors.primarybutton,
+              DisabledStatus _ => AppColors.buttonInactiveTextColor,
+              LoadingStatus _ => AppColors.buttonInactiveTextColor,
+              ErrorStatus _ => AppColors.buttonInactiveTextColor,
+              SuccessStatus _ => AppColors.buttonInactiveTextColor,
             },
             borderRadius: widget.borderRadius ?? BorderRadius.circular(20),
           ),
@@ -114,7 +115,7 @@ class _RSaveButtonState extends State<RSaveButton> {
         switch (buttonStatusNotifier.status.runtimeType) {
           case const (EnabledStatus):
             return Text(
-              widget.saveText,
+              widget.saveText.tr,
               style:
                   widget.style ??
                   TextStyle(
@@ -126,7 +127,7 @@ class _RSaveButtonState extends State<RSaveButton> {
 
           case const (DisabledStatus):
             return Text(
-              widget.saveText,
+              widget.saveText.tr,
               style:
                   widget.style ??
                   TextStyle(
@@ -142,7 +143,7 @@ class _RSaveButtonState extends State<RSaveButton> {
               children: [
                 SizedBox(width: 10),
                 Text(
-                  widget.loadingText,
+                  widget.loadingText.tr,
                   style:
                       widget.style ??
                       TextStyle(
@@ -155,7 +156,10 @@ class _RSaveButtonState extends State<RSaveButton> {
                 SizedBox(
                   height: 16,
                   width: 16,
-                  child: CircularProgressIndicator(strokeWidth: 4, color: Colors.white,),
+                  child: CircularProgressIndicator(
+                    strokeWidth: 4,
+                    color: Colors.white,
+                  ),
                 ),
               ],
             );
@@ -171,7 +175,7 @@ class _RSaveButtonState extends State<RSaveButton> {
                 ),
                 SizedBox(width: 10),
                 Text(
-                  widget.errorText,
+                  widget.errorText.tr,
                   style:
                       widget.style ??
                       TextStyle(
@@ -194,7 +198,7 @@ class _RSaveButtonState extends State<RSaveButton> {
                 ),
                 SizedBox(width: 10),
                 Text(
-                  widget.doneText,
+                  widget.doneText.tr,
                   style:
                       widget.style ??
                       TextStyle(
@@ -219,9 +223,6 @@ class _RSaveButtonState extends State<RSaveButton> {
     );
   }
 }
-
-
-
 
 // // //example usage of save button
 
@@ -293,4 +294,3 @@ class _RSaveButtonState extends State<RSaveButton> {
 //     );
 //   }
 // }
-
